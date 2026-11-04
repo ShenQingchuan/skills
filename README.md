@@ -171,7 +171,8 @@ boss python -m unittest discover -s tests -v
 │   ├── boss_services.py           ← 看板与网页编辑器服务
 │   ├── skill_boss_profiles.py     ← Profile 路径与本机配置的统一约定
 │   ├── install-python.ps1         ← Windows Python 检测与自动安装引导
-│   ├── sync_skills.py             ← 依赖同步引擎
+│   ├── sync_skills.py             ← 依赖同步与下载方法分派
+│   ├── sync_common.py             ← 各下载方法共用的指纹与文件工具
 │   ├── setup-runtime.sh           ← Unix 运行环境部署引擎
 │   └── setup-runtime.ps1          ← Windows 运行环境部署引擎
 ├── skills-router/                 ← 唯一被 Agent 默认感知的入口技能
@@ -223,11 +224,11 @@ boss sync-skills --check  # 只检查全部已加载 Profile（有更新则退�
 
 也可以完全交给 CI：`.github/workflows/sync-skills.yml` 每天自动跑一次，有变化就自动提交回 `main`，没变化就什么也不做。你只需要 `git pull`。
 
-同步的可靠性来自三条设计：**幂等**（跑一百遍结果一样）、**可重复**（内容只取决于上游 commit，不取决于时间或机器）、**可无人值守**（CI 里也能跑）。
+同步的可靠性来自三条设计：**幂等**（跑一百遍结果一样）、**可重复**（内容只取决于上游 commit 或技能版本，不取决于时间或机器）、**可无人值守**（CI 里也能跑）。
 
 ### 新增一个技能或技能套件
 
-本仓库支持两种引入方式，分别应对「单品挑选」与「整套镜像」：
+Git 来源支持「单品挑选」与「整套镜像」：
 
 #### 方式一：单点选品（Pick 模式，适合散装仓库）
 上游仓库是个大杂烩，你只想要其中一两个技能时：
@@ -245,6 +246,7 @@ boss sync-skills --check  # 只检查全部已加载 Profile（有更新则退�
    { "skill": "*", "from": "larksuite", "to": "office/lark" }
    ```
 3. 跑一次 `boss sync-skills`，上游全部技能会自动同步到 `registry/.synced/office/lark/` 下。未来上游无论新增、更名还是废弃子技能，同步脚本都会自动对齐，零人工维护成本。
+
 
 ### 移除一个技能或套件
 
@@ -276,12 +278,12 @@ boss sync-skills --check  # 只检查全部已加载 Profile（有更新则退�
 | 本地新建原创技能 | 在 `registry/` 对应分类下新建即可，受 Git 自动跟踪保护 |
 | 调整路由规则 | `skills-router/SKILL.md` |
 | 调整技能树展示 | `skills-router/scripts/list_skills.py` |
-| 调整底层同步逻辑 | `bin/sync_skills.py` |
+| 调整同步分派或 Git 下载 | `bin/sync_skills.py` |
 | 部署绿色运行时沙盒 | 跑 `boss setup-runtime` |
 | 启动项目任务看板 | 跑 `boss kanban [项目路径]` |
 | 调整自动同步节奏 | `.github/workflows/sync-skills.yml` |
 
-`sources.lock.json` 由脚本自动生成，不要手改。它记录上游 commit 与每个技能目录的内容指纹，同步脚本靠它判断「有没有变」。
+`sources.lock.json` 由脚本自动生成，不要手改。它记录 Git commit 或 自定义来源的技能版本，以及每个技能目录的内容指纹，同步脚本靠它判断「有没有变」。
 
 运行自动化测试：
 

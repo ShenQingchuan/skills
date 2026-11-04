@@ -12,6 +12,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 BIN_DIR = REPO_ROOT / "bin"
@@ -147,10 +148,12 @@ class SyncProfileTests(unittest.TestCase):
             original_gitignore = "/profiles/\n/registry/.synced/\n"
             gitignore.write_text(original_gitignore, encoding="utf-8")
 
-            with contextlib.redirect_stdout(io.StringIO()):
+            initial_output = io.StringIO()
+            with contextlib.redirect_stdout(initial_output):
                 needs_update = sync_profile(profile)
                 self.assertTrue(needs_update)
                 self.assertFalse(sync_profile(profile, check=True))
+            self.assertIn("↓ local: 尚未下载", initial_output.getvalue())
 
             downloaded = profile.synced_dir / "dev" / "demo" / "SKILL.md"
             self.assertTrue(downloaded.is_file())
@@ -159,8 +162,30 @@ class SyncProfileTests(unittest.TestCase):
             self.assertEqual(gitignore.read_text(encoding="utf-8"), original_gitignore)
 
             downloaded.write_text("local change", encoding="utf-8")
-            with contextlib.redirect_stdout(io.StringIO()):
+            modified_output = io.StringIO()
+            with contextlib.redirect_stdout(modified_output):
                 self.assertTrue(sync_profile(profile, check=True))
+            self.assertIn("本地内容被修改，同步会覆盖修改", modified_output.getvalue())
+
+            with contextlib.redirect_stdout(io.StringIO()):
+                sync_profile(profile)
+            downloaded.unlink()
+            missing_output = io.StringIO()
+            with contextlib.redirect_stdout(missing_output):
+                self.assertTrue(sync_profile(profile, check=True))
+            self.assertIn("本地文件缺失，需要重新下载", missing_output.getvalue())
+
+            with contextlib.redirect_stdout(io.StringIO()):
+                sync_profile(profile)
+            (upstream / "skills" / "demo" / "SKILL.md").write_text("upstream update", encoding="utf-8")
+            subprocess.run(["git", "-C", str(upstream), "add", "."], check=True)
+            subprocess.run(["git", "-C", str(upstream), "commit", "--quiet", "-m", "update"], check=True)
+            update_output = io.StringIO()
+            with contextlib.redirect_stdout(update_output):
+                self.assertTrue(sync_profile(profile, check=True))
+            self.assertIn("需要更新（上游版本", update_output.getvalue())
+
+
 
 
 if __name__ == "__main__":
