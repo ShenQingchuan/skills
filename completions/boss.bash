@@ -1,7 +1,7 @@
 # boss CLI 的 Bash 补全：子命令、选项和技能分类目录。
 _boss_completion() {
   local cur prev command line
-  local commands="kanban code list-skills search-skills sync-skills setup-runtime bun uv python node npm"
+  local commands="kanban code list-skills search-skills show-skill skill-doctor link-claude-skills sync-skills setup-runtime bun uv python node npm"
   COMPREPLY=()
   cur="${COMP_WORDS[COMP_CWORD]}"
   prev="${COMP_WORDS[COMP_CWORD - 1]}"
@@ -40,6 +40,12 @@ _boss_completion() {
         return
       fi
       COMPREPLY=( $(compgen -W "--limit -h --help" -- "$cur") )
+      ;;
+    skill-doctor)
+      COMPREPLY=( $(compgen -W "--include-synced --strict -h --help" -- "$cur") )
+      ;;
+    link-claude-skills)
+      COMPREPLY=( $(compgen -W "--replace-claude-skills -h --help" -- "$cur") )
       ;;
     sync-skills)
       COMPREPLY=( $(compgen -W "--check -h --help" -- "$cur") )

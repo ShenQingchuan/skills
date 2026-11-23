@@ -8,6 +8,11 @@
 # 4. 自动准备 Python：优先使用系统 Python 3，没有时通过 uv 安装独立 Python 3.12；
 # 5. 自动准备运行时并同步技能：首次安装即可使用全部内置工具与技能库。
 # ==============================================================================
+param(
+    # ~/.claude/skills 已有内容时跳过询问，备份后直接替换为指向本仓库的链接
+    [switch]$ReplaceClaudeSkills
+)
+
 $ErrorActionPreference = "Stop"
 
 $RepoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -31,6 +36,17 @@ New-Item -ItemType Directory -Path $ProfilesDir -Force | Out-Null
 if (-not (Test-Path $ConfigFile)) {
     Copy-Item -Path $ConfigExample -Destination $ConfigFile
     Write-Host "✓ 已创建本机配置: $ConfigFile" -ForegroundColor Green
+}
+
+# 启用仓库自带的 Git 钩子：git pull 后按变更自动重新安装或同步技能；已配置其他钩子目录时不覆盖
+if (Get-Command git -ErrorAction SilentlyContinue) {
+    $CurrentHooksPath = (& git -C $RepoRoot config --get core.hooksPath) 2>$null
+    if ([string]::IsNullOrWhiteSpace($CurrentHooksPath) -or $CurrentHooksPath -eq ".githooks") {
+        & git -C $RepoRoot config core.hooksPath .githooks
+        Write-Host "✓ 已启用 Git 钩子：git pull 后自动刷新 boss" -ForegroundColor Green
+    } else {
+        Write-Host "⚠️  core.hooksPath 已设为 $CurrentHooksPath，未启用 .githooks 自动刷新" -ForegroundColor Yellow
+    }
 }
 
 # 1. 创建用户级 bin 目录
@@ -66,6 +82,14 @@ if (Test-Path $LegacyCmdWrapper) {
 }
 
 Write-Host "✓ 已生成 Windows 执行代理: $CmdWrapper" -ForegroundColor Green
+
+# 让 Claude Code 通过 ~/.claude/skills 发现 skills-router；已有内容时先询问
+$LinkArgs = @()
+if ($ReplaceClaudeSkills) { $LinkArgs += "--replace-claude-skills" }
+& $CmdWrapper link-claude-skills @LinkArgs
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "⚠️  Claude Code 技能目录未能设置，可稍后手动执行: boss link-claude-skills" -ForegroundColor Yellow
+}
 
 # 3. 自动检测并写入用户环境变量 PATH，兼容已有条目的大小写和末尾斜杠差异
 $UserPath = [Environment]::GetEnvironmentVariable("Path", "User")

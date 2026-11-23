@@ -10,6 +10,23 @@
 # ==============================================================================
 set -e
 
+# 参数：--replace-claude-skills 在 ~/.claude/skills 已有内容时跳过询问，备份后直接替换
+LINK_ARGS=""
+for arg in "$@"; do
+    case "$arg" in
+        --replace-claude-skills) LINK_ARGS="--replace-claude-skills" ;;
+        -h|--help)
+            echo "用法: sh install.sh [--replace-claude-skills]"
+            echo "  --replace-claude-skills  ~/.claude/skills 已有内容时不再询问，备份后替换为指向本仓库的链接"
+            exit 0
+            ;;
+        *)
+            echo "❌ 未知参数: $arg（可用: --replace-claude-skills）" >&2
+            exit 1
+            ;;
+    esac
+done
+
 REPO_ROOT="$(cd "$(dirname "$0")" && pwd)"
 TARGET_DIR="$HOME/.local/bin"
 TARGET_CMD="$TARGET_DIR/boss"
@@ -34,6 +51,19 @@ chmod +x "$REPO_ROOT/install.sh" 2>/dev/null || true
 chmod +x "$REPO_ROOT/bin/setup-runtime.sh" 2>/dev/null || true
 chmod +x "$REPO_ROOT/bin/sync_skills.py" 2>/dev/null || true
 chmod +x "$REPO_ROOT/skills-router/scripts/list_skills.py" 2>/dev/null || true
+chmod +x "$REPO_ROOT"/.githooks/* 2>/dev/null || true
+
+# 启用仓库自带的 Git 钩子：git pull 后按变更自动重新安装或同步技能
+# 已配置其他钩子目录时不覆盖
+if git -C "$REPO_ROOT" rev-parse --git-dir >/dev/null 2>&1; then
+    CURRENT_HOOKS_PATH="$(git -C "$REPO_ROOT" config --get core.hooksPath || true)"
+    if [ -z "$CURRENT_HOOKS_PATH" ] || [ "$CURRENT_HOOKS_PATH" = ".githooks" ]; then
+        git -C "$REPO_ROOT" config core.hooksPath .githooks
+        echo "✓ 已启用 Git 钩子：git pull 后自动刷新 boss"
+    else
+        echo "⚠️  core.hooksPath 已设为 $CURRENT_HOOKS_PATH，未启用 .githooks 自动刷新" >&2
+    fi
+fi
 
 # 2. 确保用户可执行目录 ~/.local/bin 存在
 mkdir -p "$TARGET_DIR"
@@ -63,6 +93,12 @@ cp "$REPO_ROOT/completions/boss.bash" "$BASH_COMPLETION"
 rm -f "$TARGET_DIR/skill-boss"
 
 echo "✓ 已成功部署可执行命令: $TARGET_CMD"
+
+# 让 Claude Code 通过 ~/.claude/skills 发现 skills-router；已有内容时先询问
+# 放在耗时的运行时准备之前，避免安装末尾才弹出询问
+if ! "$TARGET_CMD" link-claude-skills $LINK_ARGS; then
+    echo "⚠️  Claude Code 技能目录未能设置，可稍后手动执行: boss link-claude-skills" >&2
+fi
 
 # 4. 自动检测并配置 Shell 环境变量（免除手动编辑 ~/.zshrc / ~/.bashrc）
 DETECTED_RC=""

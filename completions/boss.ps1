@@ -11,7 +11,7 @@ $BossArgumentCompleter = {
         if ($wordToComplete.StartsWith("-")) {
             $candidates = @("-h", "--help")
         } else {
-            $candidates = @("kanban", "code", "list-skills", "search-skills", "sync-skills", "setup-runtime", "bun", "uv", "python", "node", "npm")
+            $candidates = @("kanban", "code", "list-skills", "search-skills", "show-skill", "skill-doctor", "link-claude-skills", "sync-skills", "setup-runtime", "bun", "uv", "python", "node", "npm")
         }
     } else {
         switch ($command) {
@@ -23,6 +23,12 @@ $BossArgumentCompleter = {
             }
             "search-skills" {
                 $candidates = @("--limit", "-h", "--help")
+            }
+            "skill-doctor" {
+                $candidates = @("--include-synced", "--strict", "-h", "--help")
+            }
+            "link-claude-skills" {
+                $candidates = @("--replace-claude-skills", "-h", "--help")
             }
             "sync-skills" {
                 $candidates = @("--check", "-h", "--help")
