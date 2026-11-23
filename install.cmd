@@ -7,7 +7,7 @@ chcp 65001 >nul
 title boss 安装向导
 
 echo 正在启动 boss 安装程序...
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0install.ps1"
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0install.ps1" %*
 
 if %ERRORLEVEL% neq 0 (
     echo.

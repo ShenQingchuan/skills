@@ -70,7 +70,7 @@ boss kanban [项目路径，默认当前项目 .]
   ```
 - **Windows (PowerShell)**：
   ```powershell
-  powershell -ExecutionPolicy Bypass -File "$HOME\.agents\skills\skills-router\registry\workflow\manage-project-kanban\scripts\install-kanban-app.ps1" [目标项目路径，默认当前目录 .]
+  powershell -ExecutionPolicy Bypass -File "$HOME\.agents\skills\registry\workflow\manage-project-kanban\scripts\install-kanban-app.ps1" [目标项目路径，默认当前目录 .]
   ```
 
 ### 方式 B：手动复制应用文件

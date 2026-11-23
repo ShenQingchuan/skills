@@ -1,0 +1,4 @@
+#!/bin/sh
+# git pull --rebase 之后：按变更内容重新安装或同步技能；git commit --amend 不处理
+[ "$1" = "rebase" ] || exit 0
+exec sh "$(git rev-parse --show-toplevel)/.githooks/boss-refresh" ORIG_HEAD HEAD

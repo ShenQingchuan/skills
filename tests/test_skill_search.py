@@ -88,6 +88,41 @@ class SkillSearchTests(unittest.TestCase):
             tree = list_skills.collect_tree([profile])
             self.assertEqual(search_skills.rank_skills(tree, "不存在的能力"), [])
 
+    def test_rare_keywords_outweigh_common_ones(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            profile = Profile("default", Path(tmp))
+            write_skill(profile.registry_dir / "a/common", "common", "通用 能力")
+            write_skill(profile.registry_dir / "b/rare", "rare", "单测 能力")
+            for index in range(3):
+                write_skill(profile.registry_dir / f"c/other{index}", f"other{index}", "通用 工具")
+            tree = list_skills.collect_tree([profile])
+
+            names = [node["meta"]["name"] for node in search_skills.rank_skills(tree, "通用 单测")]
+
+            self.assertEqual(names[0], "rare")
+
+    def test_chinese_and_english_keywords_reach_both_kinds_of_description(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            profile = Profile("default", Path(tmp))
+            write_skill(profile.registry_dir / "dev/vitest", "vitest", "Unit testing framework")
+            write_skill(profile.registry_dir / "dev/spec", "spec", "编写单测规范")
+            tree = list_skills.collect_tree([profile])
+
+            names = {node["meta"]["name"] for node in search_skills.rank_skills(tree, "单测 testing")}
+
+            self.assertEqual(names, {"vitest", "spec"})
+
+    def test_short_english_keywords_match_whole_words(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            profile = Profile("default", Path(tmp))
+            write_skill(profile.registry_dir / "a/prompt", "prompt", "prompt writing")
+            write_skill(profile.registry_dir / "b/review", "review", "review a PR")
+            tree = list_skills.collect_tree([profile])
+
+            names = [node["meta"]["name"] for node in search_skills.rank_skills(tree, "pr")]
+
+            self.assertEqual(names, ["review"])
+
     def test_result_output_uses_entry_path_as_identity(self) -> None:
         node = {
             "meta": {"name": "vue-testing", "desc": "Vue testing guide " + "details " * 20},
