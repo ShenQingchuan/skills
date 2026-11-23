@@ -1,0 +1,45 @@
+#!/bin/sh
+# 拉取更新后按变更内容刷新本机 boss：
+# - 框架代码（安装脚本、bin/、补全、路由器）有变化：重新安装；
+# - 只有技能清单或锁文件变化：只同步技能（下载产物不进 Git，需要本机重新拉取）；
+# - 其他变化：什么都不做。
+# 设置 BOSS_SKIP_HOOKS=1 可临时跳过；BOSS_HOOK_DRY_RUN=1 只打印将要执行的动作。
+[ "$BOSS_SKIP_HOOKS" = "1" ] && exit 0
+
+old="$1"
+new="$2"
+root="$(git rev-parse --show-toplevel)" || exit 0
+changed="$(git diff --name-only "$old" "$new" 2>/dev/null)" || exit 0
+[ -n "$changed" ] || exit 0
+
+if printf '%s\n' "$changed" | grep -qE '^(install\.(sh|ps1|cmd)|bin/|completions/|skills-router/|config\.example\.json|\.githooks/)'; then
+    action="install"
+elif printf '%s\n' "$changed" | grep -qE '^sources(\.lock)?\.json$'; then
+    action="sync"
+else
+    exit 0
+fi
+
+case "$(uname -s 2>/dev/null)" in
+    MINGW*|MSYS*|CYGWIN*) windows=1 ;;
+    *) windows=0 ;;
+esac
+
+if [ "$BOSS_HOOK_DRY_RUN" = "1" ]; then
+    echo "boss-refresh: $action"
+    exit 0
+fi
+
+echo ""
+if [ "$action" = "install" ]; then
+    echo "🔄 [boss] 检测到框架更新，正在重新安装..."
+    if [ "$windows" = "1" ]; then
+        powershell -NoProfile -ExecutionPolicy Bypass -File "$root/install.ps1"
+    else
+        sh "$root/install.sh"
+    fi
+else
+    echo "🔄 [boss] 检测到技能清单更新，正在同步技能..."
+    python3 "$root/bin/boss" sync-skills 2>/dev/null || python "$root/bin/boss" sync-skills
+fi || echo "⚠️  [boss] 自动刷新失败，请手动运行安装脚本或 boss sync-skills" >&2
+exit 0

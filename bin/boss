@@ -65,10 +65,25 @@ def cmd_search(args: list[str]) -> int:
     return run_python_script(search_script, args)
 
 
+def cmd_show(args: list[str]) -> int:
+    """按技能名精确定位入口 SKILL.md。"""
+    return run_python_script(ROUTER_SCRIPTS_DIR / "show_skill.py", args)
+
+
+def cmd_doctor(args: list[str]) -> int:
+    """检查技能规范与手写技能中的死链。"""
+    return run_python_script(BIN_DIR / "skill_doctor.py", args)
+
+
 def cmd_sync(args: list[str]) -> int:
     """依据 sources.json 一键同步第三方技能（类似 npm install）"""
     sync_script = BIN_DIR / "sync_skills.py"
     return run_python_script(sync_script, args)
+
+
+def cmd_link_claude_skills(args: list[str]) -> int:
+    """把 ~/.claude/skills 指向本仓库，让 Claude Code 发现 skills-router。"""
+    return run_python_script(BIN_DIR / "claude_skills.py", args)
 
 
 def cmd_setup_runtime(args: list[str]) -> int:
@@ -113,8 +128,14 @@ boss - 个人 Agent 技能治理框架 CLI
                              例如: boss list-skills dev/frontend
   search-skills "<关键词>"    搜索全部技能，支持空白分隔的多个关键词
                              支持传参: --limit 5（默认显示前 5 条）
+  show-skill <技能名>         按名字精确定位技能入口，可直接传入文档中的 /技能名
+                             例如: boss show-skill /create-spec
+  skill-doctor               检查技能 frontmatter 规范，以及手写技能中的 Markdown 死链与技能引用
+                             支持传参: --include-synced（同步技能也查链接）、--strict（有警告也失败）
   sync-skills                同步默认 Profile 及 config.json 中启用的私有 Profile
                              支持传参: --check（仅检查是否有更新）
+  link-claude-skills         把 ~/.claude/skills 指向本仓库，让 Claude Code 发现 skills-router
+                             已有内容时会询问；--replace-claude-skills 跳过询问，备份后直接替换
   setup-runtime              为本框架安装/检查独立沙盒运行引擎（Node/Bun/uv/Python/rg）
                              支持传参: -s, --status（查看就绪状态）
   bun [参数...]              使用沙盒 Bun，后续参数原样透传
@@ -145,8 +166,11 @@ def main() -> int:
         "code": cmd_code,
         "list-skills": cmd_list,
         "search-skills": cmd_search,
+        "show-skill": cmd_show,
+        "skill-doctor": cmd_doctor,
         "sync-skills": cmd_sync,
         "setup-runtime": cmd_setup_runtime,
+        "link-claude-skills": cmd_link_claude_skills,
         "_complete": cmd_complete,
     }
 

@@ -5,6 +5,8 @@
 from __future__ import annotations
 
 import argparse
+import math
+import re
 import sys
 from pathlib import Path
 
@@ -45,33 +47,68 @@ def iter_skill_nodes(node_dict: dict, category_text: str = ""):
             yield from iter_skill_nodes(node["children"], child_category_text)
 
 
-def keyword_weight(keyword: str, node: dict, category_text: str) -> int:
-    """取关键词在各字段中的最高权重；精确技能名最容易被选中。"""
-    name = node["meta"]["name"].casefold()
-    logical_path = node["rel_path"].as_posix().casefold()
-    description = node["meta"]["desc"].casefold()
-    if keyword == name:
-        return 5
-    if keyword in name:
-        return 4
-    if keyword in logical_path:
-        return 3
-    if keyword in description:
-        return 2
-    if keyword in category_text.casefold():
-        return 1
+# 字段权重：技能名 > 逻辑路径 > 描述 > 祖先分类说明
+FIELD_WEIGHTS = (("name", 4), ("path", 3), ("desc", 2), ("category", 1))
+EXACT_NAME_WEIGHT = 5
+# 不超过此长度的英文关键词按整词匹配，避免 pr 命中 prompt、api 命中 rapid
+SHORT_WORD_LENGTH = 3
+
+
+def contains(keyword: str, text: str) -> bool:
+    if keyword.isascii() and len(keyword) <= SHORT_WORD_LENGTH:
+        pattern = rf"(?<![a-z0-9]){re.escape(keyword)}(?![a-z0-9])"
+        return re.search(pattern, text) is not None
+    return keyword in text
+
+
+def skill_fields(node: dict, category_text: str) -> dict[str, str]:
+    return {
+        "name": node["meta"]["name"].casefold(),
+        "path": node["rel_path"].as_posix().casefold(),
+        "desc": node["meta"]["desc"].casefold(),
+        "category": category_text.casefold(),
+    }
+
+
+def field_weight(keyword: str, fields: dict[str, str]) -> int:
+    """取关键词在各字段中的最高权重；精确技能名最高。"""
+    if keyword == fields["name"]:
+        return EXACT_NAME_WEIGHT
+    for field, weight in FIELD_WEIGHTS:
+        if contains(keyword, fields[field]):
+            return weight
     return 0
 
 
+def rarity(keyword: str, documents: list[dict[str, str]]) -> float:
+    """关键词越少见越有区分度，取值 (0, 1]；只出现在一个技能里时为 1。"""
+    total = len(documents)
+    hits = sum(any(contains(keyword, text) for text in fields.values()) for fields in documents)
+    if not hits:
+        return 0.0
+    return math.log(1 + total / hits) / math.log(1 + total)
+
+
 def rank_skills(tree: dict, query: str) -> list[dict]:
-    """至少命中一个关键词即可入选；命中数优先，其次比较字段权重。"""
+    """至少命中一个关键词即可入选；命中关键词数优先，其次比较得分。
+
+    得分为字段权重乘以关键词的少见程度：多数技能都含有的词区分度低，分量也低。
+    """
     keywords = parse_keywords(query)
+    entries = [
+        (node, skill_fields(node, category_text))
+        for node, category_text in iter_skill_nodes(tree)
+    ]
+    documents = [fields for _, fields in entries]
+    rarities = {keyword: rarity(keyword, documents) for keyword in keywords}
+
     ranked = []
-    for node, category_text in iter_skill_nodes(tree):
-        weights = [keyword_weight(keyword, node, category_text) for keyword in keywords]
+    for node, fields in entries:
+        weights = [field_weight(keyword, fields) for keyword in keywords]
         matched_count = sum(weight > 0 for weight in weights)
         if matched_count:
-            ranked.append((matched_count, sum(weights), node))
+            score = sum(weight * rarities[keyword] for weight, keyword in zip(weights, keywords))
+            ranked.append((matched_count, score, node))
 
     ranked.sort(
         key=lambda item: (-item[0], -item[1], item[2]["rel_path"].as_posix())
@@ -118,7 +155,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if not matches:
         print(f'未找到匹配技能："{args.query}"')
-        print("可尝试减少关键词，或运行 boss list-skills 查看分类。")
+        print("可把查询拆成更短的词，并同时给出中英文说法，例如 \"单测 unit test\"；或运行 boss list-skills 查看分类。")
         return 0
 
     for line in render_results(matches, args.limit):

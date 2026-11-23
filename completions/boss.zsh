@@ -18,6 +18,9 @@ _boss_completion() {
         'code:启动或停止网页代码编辑器'
         'list-skills:查看技能概览或完整子树'
         'search-skills:按多个关键词搜索技能'
+        'show-skill:按技能名定位入口'
+        'skill-doctor:检查技能规范与死链'
+        'link-claude-skills:把 ~/.claude/skills 指向本仓库'
         'sync-skills:同步第三方技能'
         'setup-runtime:安装或检查独立运行环境'
         'bun:使用沙盒 Bun'
@@ -54,6 +57,14 @@ _boss_completion() {
         return
       fi
       options=('--limit:最多显示几条结果' '-h:查看帮助' '--help:查看帮助')
+      _describe 'command option' options
+      ;;
+    skill-doctor)
+      options=('--include-synced:同步技能也检查链接' '--strict:有警告也失败' '-h:查看帮助' '--help:查看帮助')
+      _describe 'command option' options
+      ;;
+    link-claude-skills)
+      options=('--replace-claude-skills:已有内容时不询问，备份后替换' '-h:查看帮助' '--help:查看帮助')
       _describe 'command option' options
       ;;
     sync-skills)

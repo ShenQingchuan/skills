@@ -89,6 +89,26 @@ boss list-skills
 
 你的 Agent 默认**只感知到 `skills-router` 这一个入口技能**；`registry/` 下的所有技能对它保持静默，直到真正需要时由路由器按需展开。
 
+### Claude Code 技能目录
+
+Claude Code 从 `~/.claude/skills/` 发现用户技能。安装脚本会把这个目录换成指向本仓库的链接（Windows 使用目录联接，无需管理员），这样 Claude Code 也只看到 `skills-router`：
+
+- 目录不存在、为空或已指向本仓库：直接处理，不询问；
+- 目录已有内容或指向别处：先询问，确认后把原目录移到同级的 `skills.backup-<时间>`，再建链接；
+- 没有交互终端时不替换，只给出提示。
+
+需要跳过询问时加参数：
+
+```bash
+sh install.sh --replace-claude-skills
+```
+
+```powershell
+.\install.ps1 -ReplaceClaudeSkills
+```
+
+已安装的环境也可以单独执行 `boss link-claude-skills`。
+
 安装脚本会从 `config.example.json` 创建本机 `config.json`，并创建 `registry/.synced/` 与 `profiles/`。`config.json` 和私有 Profile 都被 Git 忽略，重复安装不会覆盖已有配置。
 
 ### Shell Tab 自动补全
@@ -123,7 +143,10 @@ sh install.sh
 | `boss code [路径] [--port 6063]` | 启动网页版 VS Code（coderaft），自动打开浏览器并预装常用插件；同一目录重复调用只重新激活，不换端口；闲置 2 小时自动关闭 |
 | `boss code stop [路径] [--port 6063]` | 停止当前项目记录的网页编辑器；显式传 `--port` 时也可按端口停止 |
 | `boss list-skills [分类路径]` | 无参数时只显示顶层分类、递归技能数与分类说明；指定路径时完整展开该子树，展示技能描述与绝对入口路径 |
-| `boss search-skills "<关键词>" [--limit 5]` | 搜索全部技能；一个带引号的字符串可包含多个空白分隔的关键词，命中越多、字段越重要则排名越前 |
+| `boss search-skills "<关键词>" [--limit 5]` | 搜索全部技能；一个带引号的字符串可包含多个空白分隔的关键词，命中越多、字段越重要、词越少见则排名越前；短英文词按整词匹配 |
+| `boss show-skill <技能名>` | 按名字精确定位技能入口；技能文档中写的 `/技能名` 可直接传入 |
+| `boss skill-doctor [--include-synced] [--strict]` | 检查全部技能的 frontmatter 规范；手写技能额外检查 Markdown 死链、锚点和 `/技能名` 引用，同步技能默认跳过链接检查且只报警告 |
+| `boss link-claude-skills [--replace-claude-skills]` | 把 `~/.claude/skills` 指向本仓库，让 Claude Code 发现 `skills-router` |
 | `boss sync-skills` | 同步默认 Profile 及 `config.json` 中启用的私有 Profile，对齐指纹锁定（支持 `--check` 纯只读检查） |
 | `boss setup-runtime` | 一键部署/检查独立绿色沙盒引擎 (Node/Bun/uv/Python/rg，支持 `-s` 查看状态) |
 | `boss bun [参数...]` | 使用沙盒 Bun，后续参数原样交给 Bun |
@@ -169,11 +192,14 @@ boss python -m unittest discover -s tests -v
 ├── install.sh                     ← macOS / Linux 免 chmod 一键安装脚本
 ├── install.ps1                    ← Windows PowerShell 一键安装脚本
 ├── install.cmd                    ← Windows 双击即装批处理脚本
+├── .githooks/                     ← git pull 后自动重新安装或同步技能
 ├── bin/
 │   ├── boss                       ← 框架统一 CLI 入口
 │   ├── boss_runtime.py            ← 沙盒工具定位、检查与参数透传
 │   ├── boss_services.py           ← 看板与网页编辑器服务
 │   ├── skill_boss_profiles.py     ← Profile 路径与本机配置的统一约定
+│   ├── skill_doctor.py            ← 技能规范与死链检查
+│   ├── claude_skills.py           ← 让 ~/.claude/skills 指向本仓库
 │   ├── install-python.ps1         ← Windows Python 检测与自动安装引导
 │   ├── sync_skills.py             ← 依赖同步与下载方法分派
 │   ├── sync_common.py             ← 各下载方法共用的指纹与文件工具
@@ -183,9 +209,10 @@ boss python -m unittest discover -s tests -v
 │   ├── SKILL.md                   ← 路由规则（刻意写得极短）
 │   └── scripts/
 │       ├── list_skills.py         ← 合并默认与已启用 Profile，展示概览或完整子树
-│       └── search_skills.py       ← 按多关键词搜索全部技能并输出少量候选
+│       ├── search_skills.py       ← 按多关键词搜索全部技能并输出少量候选
+│       └── show_skill.py          ← 按技能名精确定位入口
 └── .github/workflows/
-    └── sync-skills.yml            ← 每日自动同步默认 Profile
+    └── sync-skills.yml            ← 每 3 天自动同步默认 Profile
 ```
 
 **`registry/` 下怎么分类随你，多少层都行。** 唯一的硬约束来自 [Agent Skills 规范](https://agentskills.io/specification)：**一个 skill 的最小单元是一个目录**，目录里至少有一个 `SKILL.md`。
@@ -229,6 +256,16 @@ Agent 的技能发现只认**仓库根目录下的第一层**。`bin/` 里没有
 
 ## 日常使用
 
+### 拉取仓库更新
+
+安装脚本会把本仓库的 Git 钩子目录设为 `.githooks/`。之后 `git pull`（合并或 `--rebase` 都可以）会按拉下来的变更自动刷新本机：
+
+- 安装脚本、`bin/`、补全脚本、`skills-router/` 或钩子本身有变化：重新运行安装脚本；
+- 只有 `sources.json` 或 `sources.lock.json` 变化：只执行 `boss sync-skills`，因为下载产物不进 Git；
+- 其他变化：不做任何事。
+
+临时跳过可以写 `BOSS_SKIP_HOOKS=1 git pull`。
+
 ### 同步上游更新
 
 ```bash
@@ -236,7 +273,7 @@ boss sync-skills          # 更新默认与已启用 Profile 的 registry/.synce
 boss sync-skills --check  # 只检查全部已加载 Profile（有更新则退出码 1，不写文件）
 ```
 
-也可以完全交给 CI：`.github/workflows/sync-skills.yml` 每天自动跑一次，有变化就自动提交回 `main`，没变化就什么也不做。你只需要 `git pull`。
+也可以完全交给 CI：`.github/workflows/sync-skills.yml` 每 3 天自动跑一次，有变化就自动提交回 `main`，没变化就什么也不做。你只需要 `git pull`。
 
 同步的可靠性来自三条设计：**幂等**（跑一百遍结果一样）、**可重复**（内容只取决于上游 commit 或技能版本，不取决于时间或机器）、**可无人值守**（CI 里也能跑）。
 
@@ -281,9 +318,9 @@ Git 来源支持「单品挑选」与「整套镜像」两种引入方式：
 
 ### 运行时：需要技能时
 
-1. 任务明确时跑 `boss search-skills "<能力关键词>"`，例如 `boss search-skills "vue testing"`；默认只看前 5 个候选，可用 `--limit` 调整。任务不明确时先跑 `boss list-skills` 查看顶层分类，再用 `boss list-skills <分类路径>` 完整展开。
+1. 任务明确时跑 `boss search-skills "<能力关键词>"`。关键词由 Agent 自己提炼成空格分隔的短词，并同时给出中英文说法，例如「写单测」搜 `boss search-skills "单测 unit test vitest"`——搜索本身不做中文分词和翻译，这部分交给更擅长的 Agent；默认只看前 5 个候选，可用 `--limit` 调整。任务不明确时先跑 `boss list-skills` 查看顶层分类，再用 `boss list-skills <分类路径>` 完整展开。
 2. 按描述挑最匹配的 **1 个**；确有互补需要时最多再加 1 个（例如「架构规约」配「API 参考」）。
-3. **只**读选中技能目录下的 `SKILL.md`；其中若指向 `references/`、`reference/` 或 `scripts/`，再按需下钻。
+3. **只**读选中技能目录下的 `SKILL.md`；其中若指向 `references/`、`reference/` 或 `scripts/`，再按需下钻；提到 `/技能名` 时用 `boss show-skill <技能名>` 定位。
 
 硬性约束：
 
@@ -303,6 +340,7 @@ Git 来源支持「单品挑选」与「整套镜像」两种引入方式：
 | 调整技能概览或子树展示 | `skills-router/scripts/list_skills.py` |
 | 调整技能搜索与排序 | `skills-router/scripts/search_skills.py` |
 | 给分类目录写概览与搜索说明 | 对应 Profile 的 `sources.json` 里的 `categories` |
+| 新增或修改原创技能后自查 | 跑 `boss skill-doctor` |
 | 调整同步分派或 Git 下载 | `bin/sync_skills.py` |
 | 部署绿色运行时沙盒 | 跑 `boss setup-runtime` |
 | 启动项目任务看板 | 跑 `boss kanban [项目路径]` |
@@ -344,7 +382,7 @@ chore(registry): 同步上游技能
 2. **渐进式披露** —— 描述 → `SKILL.md` → `references/`，三级递进。每一级只在上一级明确指向时才展开。
 3. **产物与源头分离（依赖不入库 No-Vendoring）** —— 第三方技能统一下载到 `registry/.synced/`，就像前端项目的 `node_modules`。Git 仓库只维护声明（`sources.json`）、事实与指纹（`sources.lock.json`）以及 `registry/` 下的原创技能；忽略规则固定在目录边界上，不需要程序维护。
 4. **共享与私有隔离** —— 顶层默认 Profile 对大家一致，`profiles/` 和 `config.json` 只保留在本机，私有能力不会进入公开仓库。
-5. **幂等优先** —— 同步跑一百遍和跑一遍结果相同。CI 才可以放心每天跑，你也才敢随时手动跑。
+5. **幂等优先** —— 同步跑一百遍和跑一遍结果相同。CI 才可以放心定期跑，你也才敢随时手动跑。
 6. **冲突先在安装前解决** —— 装之前先比对同一话题的几个上游，明确各自分工；装进来之后靠「最多 1+1」的规则避免同时加载。
 
 ## 参与贡献
