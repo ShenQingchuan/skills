@@ -9,6 +9,8 @@ permissions:
 
 jobs:
   close-pr:
+    # 只关闭外部 PR；仓库所有者自己的 PR 正常走评审流程
+    if: github.event.pull_request.user.login != github.repository_owner
     runs-on: ubuntu-latest
     steps:
       - name: Close PR with explanation
