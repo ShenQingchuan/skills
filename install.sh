@@ -108,6 +108,11 @@ if ! "$TARGET_CMD" link-claude-skills $LINK_ARGS; then
     echo "⚠️  Claude Code 技能目录未能设置，可稍后手动执行: boss link-claude-skills" >&2
 fi
 
+# 合成全局系统上下文，并链接到 config.json 的 systemTargets；已有内容时先询问
+if ! "$TARGET_CMD" build-system-prompt; then
+    echo "⚠️  系统上下文未能合成，可稍后手动执行: boss build-system-prompt" >&2
+fi
+
 # 4. 自动检测并配置 Shell 环境变量（免除手动编辑 ~/.zshrc / ~/.bashrc）
 DETECTED_RC=""
 SHELL_NAME="${SHELL##*/}"
