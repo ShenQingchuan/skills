@@ -267,6 +267,8 @@ Agent 的技能发现只认**仓库根目录下的第一层**。`bin/` 里没有
 
 临时跳过可以写 `BOSS_SKIP_HOOKS=1 git pull`。
 
+如果安装前已经有生效的钩子目录（例如全局 `~/.gitconfig` 里的 `core.hooksPath`，或仓库自己的 `.git/hooks/`），安装脚本会把它记到本仓库的 `boss.chainedHooksPath`。`.githooks/` 里的每个钩子都先调用原有的同名钩子，再执行 boss 自己的逻辑；原钩子失败时直接以它的退出码结束，`pre-commit`、`commit-msg`、`pre-push` 等检查照常生效。
+
 ### 同步上游更新
 
 ```bash

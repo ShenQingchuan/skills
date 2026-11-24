@@ -21,7 +21,7 @@ for arg in "$@"; do
             exit 0
             ;;
         *)
-            echo "❌ 未知参数: $arg（可用: --replace-claude-skills）" >&2
+            echo "❌ 未知参数: ${arg}（可用: --replace-claude-skills）" >&2
             exit 1
             ;;
     esac
@@ -53,16 +53,24 @@ chmod +x "$REPO_ROOT/bin/sync_skills.py" 2>/dev/null || true
 chmod +x "$REPO_ROOT/skills-router/scripts/list_skills.py" 2>/dev/null || true
 chmod +x "$REPO_ROOT"/.githooks/* 2>/dev/null || true
 
-# 启用仓库自带的 Git 钩子：git pull 后按变更自动重新安装或同步技能
-# 已配置其他钩子目录时不覆盖
+# 启用仓库自带的 Git 钩子：git pull 后按变更自动重新安装或同步技能。
+# 若原本已有钩子目录（例如全局 core.hooksPath），记到 boss.chainedHooksPath，
+# .githooks 里的每个钩子都会先调用它，再执行 boss 自己的逻辑。
 if git -C "$REPO_ROOT" rev-parse --git-dir >/dev/null 2>&1; then
-    CURRENT_HOOKS_PATH="$(git -C "$REPO_ROOT" config --get core.hooksPath || true)"
-    if [ -z "$CURRENT_HOOKS_PATH" ] || [ "$CURRENT_HOOKS_PATH" = ".githooks" ]; then
-        git -C "$REPO_ROOT" config core.hooksPath .githooks
-        echo "✓ 已启用 Git 钩子：git pull 后自动刷新 boss"
-    else
-        echo "⚠️  core.hooksPath 已设为 $CURRENT_HOOKS_PATH，未启用 .githooks 自动刷新" >&2
+    CURRENT_HOOKS_PATH="$(git -C "$REPO_ROOT" config --type=path --get core.hooksPath 2>/dev/null || true)"
+    if [ -n "$CURRENT_HOOKS_PATH" ] && [ "$CURRENT_HOOKS_PATH" != ".githooks" ]; then
+        case "$CURRENT_HOOKS_PATH" in
+            /*) CHAINED_HOOKS_PATH="$CURRENT_HOOKS_PATH" ;;
+            *) CHAINED_HOOKS_PATH="$REPO_ROOT/$CURRENT_HOOKS_PATH" ;;
+        esac
+        git -C "$REPO_ROOT" config boss.chainedHooksPath "$CHAINED_HOOKS_PATH"
+    elif [ -z "$CURRENT_HOOKS_PATH" ]; then
+        GIT_COMMON_DIR="$(cd "$REPO_ROOT" && cd "$(git rev-parse --git-common-dir)" && pwd -P)"
+        git -C "$REPO_ROOT" config boss.chainedHooksPath "$GIT_COMMON_DIR/hooks"
     fi
+    git -C "$REPO_ROOT" config core.hooksPath .githooks
+    CHAINED_HOOKS_PATH="$(git -C "$REPO_ROOT" config --get boss.chainedHooksPath || true)"
+    echo "✓ 已启用 Git 钩子：git pull 后自动刷新 boss（先调用原有钩子目录 ${CHAINED_HOOKS_PATH:-无}）"
 fi
 
 # 2. 确保用户可执行目录 ~/.local/bin 存在

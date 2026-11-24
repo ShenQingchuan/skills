@@ -1,0 +1,29 @@
+#!/bin/sh
+# 本目录所有钩子的统一入口：先调用启用 .githooks 之前生效的钩子目录（例如全局
+# core.hooksPath，记录在本仓库的 boss.chainedHooksPath），再执行 boss 自己的逻辑。
+# 原钩子失败时以它的退出码结束，pre-commit、commit-msg、pre-push 等检查照常拦截。
+hook="$1"
+shift
+
+hooks_dir="$(cd "$(dirname "$0")" && pwd -P)"
+chained="$(git config --get boss.chainedHooksPath 2>/dev/null)"
+status=0
+if [ -n "$chained" ] && [ -x "$chained/$hook" ] && [ ! -d "$chained/$hook" ]; then
+    # 防止原钩子目录就是本目录时无限递归
+    if [ "$(cd "$chained" 2>/dev/null && pwd -P)" != "$hooks_dir" ]; then
+        "$chained/$hook" "$@"
+        status=$?
+    fi
+fi
+
+case "$hook" in
+    post-merge)
+        # git pull（合并或快进）之后：按变更内容重新安装或同步技能
+        sh "$hooks_dir/boss-refresh" ORIG_HEAD HEAD
+        ;;
+    post-rewrite)
+        # git pull --rebase 之后同样刷新；git commit --amend 不处理
+        [ "$1" = "rebase" ] && sh "$hooks_dir/boss-refresh" ORIG_HEAD HEAD
+        ;;
+esac
+exit "$status"

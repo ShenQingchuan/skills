@@ -38,15 +38,28 @@ if (-not (Test-Path $ConfigFile)) {
     Write-Host "✓ 已创建本机配置: $ConfigFile" -ForegroundColor Green
 }
 
-# 启用仓库自带的 Git 钩子：git pull 后按变更自动重新安装或同步技能；已配置其他钩子目录时不覆盖
+# 启用仓库自带的 Git 钩子：git pull 后按变更自动重新安装或同步技能。
+# 若原本已有钩子目录（例如全局 core.hooksPath），记到 boss.chainedHooksPath，
+# .githooks 里的每个钩子都会先调用它，再执行 boss 自己的逻辑。
 if (Get-Command git -ErrorAction SilentlyContinue) {
-    $CurrentHooksPath = (& git -C $RepoRoot config --get core.hooksPath) 2>$null
-    if ([string]::IsNullOrWhiteSpace($CurrentHooksPath) -or $CurrentHooksPath -eq ".githooks") {
-        & git -C $RepoRoot config core.hooksPath .githooks
-        Write-Host "✓ 已启用 Git 钩子：git pull 后自动刷新 boss" -ForegroundColor Green
-    } else {
-        Write-Host "⚠️  core.hooksPath 已设为 $CurrentHooksPath，未启用 .githooks 自动刷新" -ForegroundColor Yellow
+    $CurrentHooksPath = (& git -C $RepoRoot config --type=path --get core.hooksPath) 2>$null
+    if (-not [string]::IsNullOrWhiteSpace($CurrentHooksPath) -and $CurrentHooksPath -ne ".githooks") {
+        if ([System.IO.Path]::IsPathRooted($CurrentHooksPath)) {
+            $ChainedHooksPath = $CurrentHooksPath
+        } else {
+            $ChainedHooksPath = Join-Path $RepoRoot $CurrentHooksPath
+        }
+        & git -C $RepoRoot config boss.chainedHooksPath ($ChainedHooksPath -replace '\\', '/')
+    } elseif ([string]::IsNullOrWhiteSpace($CurrentHooksPath)) {
+        $GitCommonDir = (& git -C $RepoRoot rev-parse --path-format=absolute --git-common-dir) 2>$null
+        if ($GitCommonDir) {
+            & git -C $RepoRoot config boss.chainedHooksPath "$GitCommonDir/hooks"
+        }
     }
+    & git -C $RepoRoot config core.hooksPath .githooks
+    $ChainedHooksPath = (& git -C $RepoRoot config --get boss.chainedHooksPath) 2>$null
+    if ([string]::IsNullOrWhiteSpace($ChainedHooksPath)) { $ChainedHooksPath = "无" }
+    Write-Host "✓ 已启用 Git 钩子：git pull 后自动刷新 boss（先调用原有钩子目录 ${ChainedHooksPath}）" -ForegroundColor Green
 }
 
 # 1. 创建用户级 bin 目录
