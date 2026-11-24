@@ -1,0 +1,3 @@
+#!/bin/sh
+# 由 boss-hook 统一处理：先调用原有钩子，再执行 boss 逻辑
+exec sh "$(dirname "$0")/boss-hook" pre-push "$@"
