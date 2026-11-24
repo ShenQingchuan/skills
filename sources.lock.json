@@ -290,7 +290,7 @@
       "resolvedRef": "refs/heads/main"
     },
     "vercel-labs": {
-      "commit": "d2dfc782ccdd79d25a9b4f0acced9321789cecb8",
+      "commit": "0a923358ea989d7602f0d06507ad3447c62ffe9b",
       "ref": "main",
       "repo": "https://github.com/vercel-labs/agent-browser",
       "resolvedRef": "refs/heads/main"
