@@ -1,7 +1,8 @@
 #!/bin/sh
 # 拉取更新后按变更内容刷新本机 boss：
 # - 框架代码（安装脚本、bin/、补全、路由器）有变化：重新安装；
-# - 只有技能清单或锁文件变化：只同步技能（下载产物不进 Git，需要本机重新拉取）；
+# - 技能清单或锁文件变化：同步技能（下载产物不进 Git，需要本机重新拉取；同步后顺带重新合成系统上下文）；
+# - 只有 BOOTSTRAP.md 或默认 Profile 的 SYSTEM.md 变化：只重新合成系统上下文；
 # - 其他变化：什么都不做。
 # 设置 BOSS_SKIP_HOOKS=1 可临时跳过；BOSS_HOOK_DRY_RUN=1 只打印将要执行的动作。
 [ "$BOSS_SKIP_HOOKS" = "1" ] && exit 0
@@ -16,6 +17,8 @@ if printf '%s\n' "$changed" | grep -qE '^(install\.(sh|ps1|cmd)|bin/|completions
     action="install"
 elif printf '%s\n' "$changed" | grep -qE '^sources(\.lock)?\.json$'; then
     action="sync"
+elif printf '%s\n' "$changed" | grep -qE '^(BOOTSTRAP|SYSTEM)\.md$'; then
+    action="system"
 else
     exit 0
 fi
@@ -38,8 +41,11 @@ if [ "$action" = "install" ]; then
     else
         sh "$root/install.sh"
     fi
-else
+elif [ "$action" = "sync" ]; then
     echo "🔄 [boss] 检测到技能清单更新，正在同步技能..."
     python3 "$root/bin/boss" sync-skills 2>/dev/null || python "$root/bin/boss" sync-skills
-fi || echo "⚠️  [boss] 自动刷新失败，请手动运行安装脚本或 boss sync-skills" >&2
+else
+    echo "🔄 [boss] 检测到系统上下文更新，正在重新合成..."
+    python3 "$root/bin/boss" build-system 2>/dev/null || python "$root/bin/boss" build-system
+fi || echo "⚠️  [boss] 自动刷新失败，请手动运行安装脚本、boss sync-skills 或 boss build-system" >&2
 exit 0

@@ -2,8 +2,8 @@
 # -*- coding: utf-8 -*-
 """boss upgrade：拉取本仓库的 Git 更新，并按变更内容刷新本机。
 
-刷新规则与 .githooks/boss-refresh 一致：框架代码变化时重新安装，只有技能清单变化时
-只同步技能。拉取时设置 BOSS_SKIP_HOOKS=1，由本命令统一刷新，避免钩子再刷新一遍；
+刷新规则与 .githooks/boss-refresh 一致：框架代码变化时重新安装，技能清单变化时
+同步技能（同步后会重新合成系统上下文），只有 BOOTSTRAP.md 或 SYSTEM.md 变化时只重新合成。拉取时设置 BOSS_SKIP_HOOKS=1，由本命令统一刷新，避免钩子再刷新一遍；
 原有的全局钩子仍照常执行。
 """
 
@@ -24,14 +24,17 @@ INSTALL_PATTERN = re.compile(
     r"^(install\.(sh|ps1|cmd)|bin/|completions/|skills-router/|config\.example\.json|\.githooks/)"
 )
 SYNC_PATTERN = re.compile(r"^sources(\.lock)?\.json$")
+SYSTEM_PATTERN = re.compile(r"^(BOOTSTRAP|SYSTEM)\.md$")
 
 
 def classify_changes(paths: list[str]) -> str | None:
-    """返回 install / sync / None。"""
+    """返回 install / sync / system / None；前者已包含后者的刷新。"""
     if any(INSTALL_PATTERN.match(path) for path in paths):
         return "install"
     if any(SYNC_PATTERN.match(path) for path in paths):
         return "sync"
+    if any(SYSTEM_PATTERN.match(path) for path in paths):
+        return "system"
     return None
 
 
@@ -66,9 +69,12 @@ def run_refresh(action: str) -> int:
             ]
         else:
             cmd = ["sh", str(REPO_ROOT / "install.sh")]
-    else:
+    elif action == "sync":
         print("🔄 [boss] 检测到技能清单更新，正在同步技能...")
         cmd = [sys.executable, str(BIN_DIR / "boss"), "sync-skills"]
+    else:
+        print("🔄 [boss] 检测到系统上下文更新，正在重新合成...")
+        cmd = [sys.executable, str(BIN_DIR / "boss"), "build-system"]
     return subprocess.run(cmd).returncode
 
 

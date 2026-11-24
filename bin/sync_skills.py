@@ -17,6 +17,7 @@ import tempfile
 from pathlib import Path, PurePosixPath
 
 from skill_boss_profiles import Profile, load_profiles
+from system_context import build_system
 from sync_common import (
     copy_skill,
     digest_dir,
@@ -274,6 +275,15 @@ def sync_profile(profile: Profile, check: bool = False) -> bool:
     return needs_update
 
 
+def rebuild_system_context() -> None:
+    """同步后顺带重新合成系统上下文；只合成不链接，失败不影响同步结果。"""
+    try:
+        for message in build_system(REPO_ROOT, link=False):
+            log(message)
+    except (OSError, ValueError) as exc:
+        log(f"⚠ 系统上下文合成失败：{exc}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="同步默认 Profile 及 config.json 中启用的私有 Profile")
     parser.add_argument("--check", action="store_true", help="只检查更新，不写任何文件")
@@ -287,6 +297,9 @@ def main() -> int:
     except (FileNotFoundError, KeyError, RuntimeError, ValueError, json.JSONDecodeError) as exc:
         log(f"❌ 同步失败：{exc}")
         return 1
+
+    if not args.check:
+        rebuild_system_context()
 
     if args.check:
         if needs_update:

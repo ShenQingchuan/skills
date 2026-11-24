@@ -28,6 +28,10 @@ SAMPLES = [
     ([".githooks/boss-hook"], "install"),
     (["sources.json"], "sync"),
     (["sources.lock.json", "README.md"], "sync"),
+    (["BOOTSTRAP.md"], "system"),
+    (["SYSTEM.md", "README.md"], "system"),
+    (["SYSTEM.md", "sources.json"], "sync"),
+    (["profiles/x/SYSTEM.md"], None),
     (["README.md", "registry/dev/x/SKILL.md"], None),
 ]
 

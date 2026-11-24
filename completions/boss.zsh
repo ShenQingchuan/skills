@@ -24,6 +24,7 @@ _boss_completion() {
         'upgrade:升级 boss 框架（拉取本仓库更新）'
         'link-claude-skills:把 ~/.claude/skills 指向本仓库'
         'sync-skills:同步第三方技能'
+        'build-system:合成并链接全局系统上下文'
         'setup-runtime:安装或检查独立运行环境'
         'bun:使用 boss 内置 Bun 运行时'
         'uv:使用 boss 内置 uv 工具'
@@ -67,6 +68,10 @@ _boss_completion() {
       ;;
     link-claude-skills)
       options=('--replace-claude-skills:已有内容时不询问，备份后替换' '-h:查看帮助' '--help:查看帮助')
+      _describe 'command option' options
+      ;;
+    build-system)
+      options=('--replace-system-targets:已有内容时不询问，备份后替换' '--no-link:只合成不链接' '-h:查看帮助' '--help:查看帮助')
       _describe 'command option' options
       ;;
     sync-skills)

@@ -104,6 +104,12 @@ if ($LASTEXITCODE -ne 0) {
     Write-Host "⚠️  Claude Code 技能目录未能设置，可稍后手动执行: boss link-claude-skills" -ForegroundColor Yellow
 }
 
+# 合成全局系统上下文，并链接到 config.json 的 systemTargets；已有内容时先询问
+& $CmdWrapper build-system
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "⚠️  系统上下文未能合成，可稍后手动执行: boss build-system" -ForegroundColor Yellow
+}
+
 # 3. 自动检测并写入用户环境变量 PATH，兼容已有条目的大小写和末尾斜杠差异
 $UserPath = [Environment]::GetEnvironmentVariable("Path", "User")
 $NormalizedUserBinDir = $UserBinDir.TrimEnd('\')
