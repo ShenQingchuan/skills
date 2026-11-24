@@ -70,6 +70,11 @@ def cmd_show(args: list[str]) -> int:
     return run_python_script(ROUTER_SCRIPTS_DIR / "show_skill.py", args)
 
 
+def cmd_list_profiles(args: list[str]) -> int:
+    """列出本机全部 Profile 及其启用状态。"""
+    return run_python_script(BIN_DIR / "list_profiles.py", args)
+
+
 def cmd_doctor(args: list[str]) -> int:
     """检查技能规范与手写技能中的死链。"""
     return run_python_script(BIN_DIR / "skill_doctor.py", args)
@@ -130,6 +135,7 @@ boss - 个人 Agent 技能治理框架 CLI
                              支持传参: --limit 5（默认显示前 5 条）
   show-skill <技能名>         按名字精确定位技能入口，可直接传入文档中的 /技能名
                              例如: boss show-skill /create-spec
+  list-profiles              列出默认与 profiles/ 下全部私有 Profile 的启用状态和技能数
   skill-doctor               检查技能 frontmatter 规范，以及手写技能中的 Markdown 死链与技能引用
                              支持传参: --include-synced（同步技能也查链接）、--strict（有警告也失败）
   sync-skills                同步默认 Profile 及 config.json 中启用的私有 Profile
@@ -167,6 +173,7 @@ def main() -> int:
         "list-skills": cmd_list,
         "search-skills": cmd_search,
         "show-skill": cmd_show,
+        "list-profiles": cmd_list_profiles,
         "skill-doctor": cmd_doctor,
         "sync-skills": cmd_sync,
         "setup-runtime": cmd_setup_runtime,

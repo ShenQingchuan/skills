@@ -19,6 +19,7 @@ _boss_completion() {
         'list-skills:查看技能概览或完整子树'
         'search-skills:按多个关键词搜索技能'
         'show-skill:按技能名定位入口'
+        'list-profiles:查看全部 Profile 及启用状态'
         'skill-doctor:检查技能规范与死链'
         'link-claude-skills:把 ~/.claude/skills 指向本仓库'
         'sync-skills:同步第三方技能'

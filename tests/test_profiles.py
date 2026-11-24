@@ -66,6 +66,34 @@ class ProfileConfigTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 load_profiles(root)
 
+    def test_lists_default_active_inactive_and_missing_profiles(self) -> None:
+        import list_profiles
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            write_skill(root / "registry/dev/shared", "shared")
+            write_skill(root / "profiles/company/registry/skills/a", "a")
+            write_skill(root / "profiles/company/registry/.synced/dev/b", "b")
+            write_skill(root / "profiles/lab/registry/skills/c", "c")
+            (root / "profiles/.hidden").mkdir()
+            (root / "config.json").write_text(
+                json.dumps({"activeProfiles": ["ghost", "company"]}), encoding="utf-8"
+            )
+
+            statuses = list_profiles.collect_profile_statuses(root)
+
+            self.assertEqual(
+                [(s.profile.name, s.status, s.skill_count) for s in statuses],
+                [
+                    ("default", "内置，始终加载", 1),
+                    ("ghost", "已启用，但目录不存在", None),
+                    ("company", "已启用", 2),
+                    ("lab", "未启用", 1),
+                ],
+            )
+            output = "\n".join(list_profiles.render(statuses))
+            self.assertIn("共 4 个，已加载 3 个", output)
+
 
 class RegistryTreeTests(unittest.TestCase):
     def test_parses_folded_yaml_description_with_chomp_indicator(self) -> None:
