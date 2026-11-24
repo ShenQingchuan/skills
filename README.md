@@ -145,6 +145,7 @@ sh install.sh
 | `boss list-skills [分类路径]` | 无参数时只显示顶层分类、递归技能数与分类说明；指定路径时完整展开该子树，展示技能描述与绝对入口路径 |
 | `boss search-skills "<关键词>" [--limit 5]` | 搜索全部技能；一个带引号的字符串可包含多个空白分隔的关键词，命中越多、字段越重要、词越少见则排名越前；短英文词按整词匹配 |
 | `boss show-skill <技能名>` | 按名字精确定位技能入口；技能文档中写的 `/技能名` 可直接传入 |
+| `boss list-profiles` | 列出默认 Profile 与 `profiles/` 下全部私有 Profile，显示是否启用、技能数和目录 |
 | `boss skill-doctor [--include-synced] [--strict]` | 检查全部技能的 frontmatter 规范；手写技能额外检查 Markdown 死链、锚点和 `/技能名` 引用，同步技能默认跳过链接检查且只报警告 |
 | `boss link-claude-skills [--replace-claude-skills]` | 把 `~/.claude/skills` 指向本仓库，让 Claude Code 发现 `skills-router` |
 | `boss sync-skills` | 同步默认 Profile 及 `config.json` 中启用的私有 Profile，对齐指纹锁定（支持 `--check` 纯只读检查） |

@@ -71,6 +71,23 @@ def load_active_profile_names(config_file: Path) -> list[str]:
     return names
 
 
+def discover_profile_names(repo_root: Path) -> list[str]:
+    """列出 profiles/ 下所有本机 Profile 目录（不论是否启用），按名称排序。"""
+    profiles_dir = repo_root / "profiles"
+    if not profiles_dir.is_dir():
+        return []
+    names: list[str] = []
+    for entry in sorted(profiles_dir.iterdir()):
+        if not entry.is_dir():
+            continue
+        try:
+            validate_profile_name(entry.name)
+        except ValueError:
+            continue
+        names.append(entry.name)
+    return names
+
+
 def load_profiles(repo_root: Path) -> list[Profile]:
     """默认 Profile 始终加载，其后按 config.json 中的顺序叠加私有 Profile。"""
     repo_root = repo_root.resolve()
