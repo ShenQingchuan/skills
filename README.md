@@ -149,11 +149,11 @@ sh install.sh
 | `boss link-claude-skills [--replace-claude-skills]` | 把 `~/.claude/skills` 指向本仓库，让 Claude Code 发现 `skills-router` |
 | `boss sync-skills` | 同步默认 Profile 及 `config.json` 中启用的私有 Profile，对齐指纹锁定（支持 `--check` 纯只读检查） |
 | `boss setup-runtime` | 一键部署/检查独立绿色沙盒引擎 (Node/Bun/uv/Python/rg，支持 `-s` 查看状态) |
-| `boss bun [参数...]` | 使用沙盒 Bun，后续参数原样交给 Bun |
-| `boss uv [参数...]` | 使用沙盒 uv，后续参数原样交给 uv |
-| `boss python [参数...]` | 使用沙盒 Python，后续参数原样交给 Python |
-| `boss node [参数...]` | 使用沙盒 Node.js，后续参数原样交给 Node.js |
-| `boss npm [参数...]` | 使用沙盒 npm，后续参数原样交给 npm |
+| `boss bun [参数...]` | 使用 boss 内置 Bun 运行时，后续参数原样交给 Bun |
+| `boss uv [参数...]` | 使用 boss 内置 uv 工具，后续参数原样交给 uv |
+| `boss python [参数...]` | 使用 boss 内置 Python 运行时，后续参数原样交给 Python |
+| `boss node [参数...]` | 使用 boss 内置 Node.js 运行时，后续参数原样交给 Node.js |
+| `boss npm [参数...]` | 使用 boss 内置 npm 工具，后续参数原样交给 npm |
 
 看板和编辑器的本机运行记录保存在 `.local/services.json`，该目录已被 Git 忽略。后台进程不接管终端键盘输入，不会影响当前 Shell。
 

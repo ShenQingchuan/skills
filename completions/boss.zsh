@@ -23,11 +23,11 @@ _boss_completion() {
         'link-claude-skills:把 ~/.claude/skills 指向本仓库'
         'sync-skills:同步第三方技能'
         'setup-runtime:安装或检查独立运行环境'
-        'bun:使用沙盒 Bun'
-        'uv:使用沙盒 uv'
-        'python:使用沙盒 Python'
-        'node:使用沙盒 Node.js'
-        'npm:使用沙盒 npm'
+        'bun:使用 boss 内置 Bun 运行时'
+        'uv:使用 boss 内置 uv 工具'
+        'python:使用 boss 内置 Python 运行时'
+        'node:使用 boss 内置 Node.js 运行时'
+        'npm:使用 boss 内置 npm 工具'
       )
       _describe 'boss command' commands
     fi

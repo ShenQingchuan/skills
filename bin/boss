@@ -138,11 +138,11 @@ boss - 个人 Agent 技能治理框架 CLI
                              已有内容时会询问；--replace-claude-skills 跳过询问，备份后直接替换
   setup-runtime              为本框架安装/检查独立沙盒运行引擎（Node/Bun/uv/Python/rg）
                              支持传参: -s, --status（查看就绪状态）
-  bun [参数...]              使用沙盒 Bun，后续参数原样透传
-  uv [参数...]               使用沙盒 uv，后续参数原样透传
-  python [参数...]           使用沙盒 Python，后续参数原样透传
-  node [参数...]             使用沙盒 Node.js，后续参数原样透传
-  npm [参数...]              使用沙盒 npm，后续参数原样透传
+  bun [参数...]              使用 boss 内置 Bun 运行时，后续参数原样透传
+  uv [参数...]               使用 boss 内置 uv 工具，后续参数原样透传
+  python [参数...]           使用 boss 内置 Python 运行时，后续参数原样透传
+  node [参数...]             使用 boss 内置 Node.js 运行时，后续参数原样透传
+  npm [参数...]              使用 boss 内置 npm 工具，后续参数原样透传
 
 选项:
   -h, --help                 查看当前帮助说明
