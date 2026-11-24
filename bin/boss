@@ -96,7 +96,7 @@ def cmd_link_claude_skills(args: list[str]) -> int:
     return run_python_script(BIN_DIR / "claude_skills.py", args)
 
 
-def cmd_build_system(args: list[str]) -> int:
+def cmd_build_system_prompt(args: list[str]) -> int:
     """合成全局系统上下文，并链接到 config.json 的 systemTargets。"""
     return run_python_script(BIN_DIR / "system_context.py", args)
 
@@ -154,7 +154,7 @@ boss - 个人 Agent 技能治理框架 CLI
                              支持传参: --check（仅检查是否有更新，不拉取）
   link-claude-skills         把 ~/.claude/skills 指向本仓库，让 Claude Code 发现 skills-router
                              已有内容时会询问；--replace-claude-skills 跳过询问，备份后直接替换
-  build-system               合成 BOOTSTRAP.md 与各 Profile 的 SYSTEM.md，链接到 config.json 的 systemTargets
+  build-system-prompt        合成 BOOTSTRAP.md 与各 Profile 的 SYSTEM.md，链接到 config.json 的 systemTargets
                              支持传参: --replace-system-targets（已有内容时备份后直接替换）、--no-link（只合成）
   setup-runtime              为本框架安装/检查独立沙盒运行引擎（Node/Bun/uv/Python/rg）
                              支持传参: -s, --status（查看就绪状态）
@@ -193,7 +193,7 @@ def main() -> int:
         "upgrade": cmd_upgrade,
         "setup-runtime": cmd_setup_runtime,
         "link-claude-skills": cmd_link_claude_skills,
-        "build-system": cmd_build_system,
+        "build-system-prompt": cmd_build_system_prompt,
         "_complete": cmd_complete,
     }
 

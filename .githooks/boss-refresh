@@ -46,6 +46,6 @@ elif [ "$action" = "sync" ]; then
     python3 "$root/bin/boss" sync-skills 2>/dev/null || python "$root/bin/boss" sync-skills
 else
     echo "🔄 [boss] 检测到系统上下文更新，正在重新合成..."
-    python3 "$root/bin/boss" build-system 2>/dev/null || python "$root/bin/boss" build-system
-fi || echo "⚠️  [boss] 自动刷新失败，请手动运行安装脚本、boss sync-skills 或 boss build-system" >&2
+    python3 "$root/bin/boss" build-system-prompt 2>/dev/null || python "$root/bin/boss" build-system-prompt
+fi || echo "⚠️  [boss] 自动刷新失败，请手动运行安装脚本、boss sync-skills 或 boss build-system-prompt" >&2
 exit 0

@@ -149,7 +149,7 @@ sh install.sh
 | `boss skill-doctor [--include-synced] [--strict]` | 检查全部技能的 frontmatter 规范；手写技能额外检查 Markdown 死链、锚点和 `/技能名` 引用，同步技能默认跳过链接检查且只报警告 |
 | `boss upgrade [--check]` | 升级 boss 框架：拉取本仓库的 Git 更新，并按变更自动重新安装或同步技能；`--check` 只检查不拉取 |
 | `boss link-claude-skills [--replace-claude-skills]` | 把 `~/.claude/skills` 指向本仓库，让 Claude Code 发现 `skills-router` |
-| `boss build-system [--replace-system-targets] [--no-link]` | 按 Profile 合成全局系统上下文到 `.local/SYSTEM.md`，并链接到 `config.json` 的 `systemTargets` |
+| `boss build-system-prompt [--replace-system-targets] [--no-link]` | 按 Profile 合成全局系统上下文到 `.local/SYSTEM.md`，并链接到 `config.json` 的 `systemTargets` |
 | `boss sync-skills` | 同步默认 Profile 及 `config.json` 中启用的私有 Profile，对齐指纹锁定（支持 `--check` 纯只读检查） |
 | `boss setup-runtime` | 一键部署/检查独立绿色沙盒引擎 (Node/Bun/uv/Python/rg，支持 `-s` 查看状态) |
 | `boss bun [参数...]` | 使用 boss 内置 Bun 运行时，后续参数原样交给 Bun |
@@ -271,7 +271,7 @@ Agent 的技能发现只认**仓库根目录下的第一层**。`bin/` 里没有
 2. 默认 Profile 的 `SYSTEM.md`：可以公开、各机器通用的规则（可选）；
 3. 已启用私有 Profile 的 `SYSTEM.md`：按 `activeProfiles` 的顺序追加，放本机特有或不想公开的规则（可选）。
 
-`boss build-system` 按上面的顺序合成 `.local/SYSTEM.md`，再把 `config.json` 里 `systemTargets` 列出的每个位置链接过去：
+`boss build-system-prompt` 按上面的顺序合成 `.local/SYSTEM.md`，再把 `config.json` 里 `systemTargets` 列出的每个位置链接过去：
 
 ```json
 {
@@ -282,7 +282,7 @@ Agent 的技能发现只认**仓库根目录下的第一层**。`bin/` 里没有
 
 目标不存在就直接建链接；已有文件或指向别处的链接时先询问，确认后把原文件移到同级的 `*.backup-<时间>`（原链接指向的文件不动）。加 `--replace-system-targets` 跳过询问。Windows 上没有软链接权限时改用硬链接。
 
-安装脚本会执行一次 `boss build-system`；`boss sync-skills` 结束后也会重新合成（只合成，不处理链接）。修改了某个 `SYSTEM.md` 后，手动运行一次 `boss build-system` 即可生效。
+安装脚本会执行一次 `boss build-system-prompt`；`boss sync-skills` 结束后也会重新合成（只合成，不处理链接）。修改了某个 `SYSTEM.md` 后，手动运行一次 `boss build-system-prompt` 即可生效。
 
 不能读取本地文件位置的工具（例如只能填一段全局说明的界面），写一句「请先读 `~/.agents/skills/.local/SYSTEM.md`」即可。
 
@@ -296,7 +296,7 @@ Agent 的技能发现只认**仓库根目录下的第一层**。`bin/` 里没有
 
 - 安装脚本、`bin/`、补全脚本、`skills-router/` 或钩子本身有变化：重新运行安装脚本；
 - `sources.json` 或 `sources.lock.json` 变化：执行 `boss sync-skills`，因为下载产物不进 Git（同步后会顺带重新合成系统上下文）；
-- 只有 `BOOTSTRAP.md` 或默认 Profile 的 `SYSTEM.md` 变化：执行 `boss build-system`；
+- 只有 `BOOTSTRAP.md` 或默认 Profile 的 `SYSTEM.md` 变化：执行 `boss build-system-prompt`；
 - 其他变化：不做任何事。
 
 临时跳过可以写 `BOSS_SKIP_HOOKS=1 git pull`。
@@ -383,8 +383,8 @@ Git 来源支持「单品挑选」与「整套镜像」两种引入方式：
 | 部署绿色运行时沙盒 | 跑 `boss setup-runtime` |
 | 启动项目任务看板 | 跑 `boss kanban [项目路径]` |
 | 调整自动同步节奏 | `.github/workflows/sync-skills.yml` |
-| 调整给 Agent 的通用引导 | `BOOTSTRAP.md`，改完跑 `boss build-system` |
-| 调整全局系统上下文 | 对应 Profile 的 `SYSTEM.md`，改完跑 `boss build-system` |
+| 调整给 Agent 的通用引导 | `BOOTSTRAP.md`，改完跑 `boss build-system-prompt` |
+| 调整全局系统上下文 | 对应 Profile 的 `SYSTEM.md`，改完跑 `boss build-system-prompt` |
 | 调整系统上下文的合成与链接 | `bin/system_context.py` |
 
 `sources.lock.json` 由脚本自动生成，不要手改。它记录上游版本与每个技能目录的内容指纹，同步脚本靠它判断「有没有变」。

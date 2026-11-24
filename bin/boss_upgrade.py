@@ -74,7 +74,7 @@ def run_refresh(action: str) -> int:
         cmd = [sys.executable, str(BIN_DIR / "boss"), "sync-skills"]
     else:
         print("🔄 [boss] 检测到系统上下文更新，正在重新合成...")
-        cmd = [sys.executable, str(BIN_DIR / "boss"), "build-system"]
+        cmd = [sys.executable, str(BIN_DIR / "boss"), "build-system-prompt"]
     return subprocess.run(cmd).returncode
 
 

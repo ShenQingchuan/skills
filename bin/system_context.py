@@ -20,7 +20,7 @@ from skill_boss_profiles import load_profiles, load_system_targets
 REPO_ROOT = Path(__file__).resolve().parents[1]
 REPLACE_FLAG = "--replace-system-targets"
 HEADER = (
-    "<!-- 由 boss build-system 根据 BOOTSTRAP.md 与各 Profile 的 SYSTEM.md 合成，"
+    "<!-- 由 boss build-system-prompt 根据 BOOTSTRAP.md 与各 Profile 的 SYSTEM.md 合成，"
     "请修改源文件后重新运行，不要直接编辑本文件 -->"
 )
 
@@ -107,7 +107,7 @@ def link_target(
     if not replace:
         decision = confirm(question)
         if decision is None:
-            return f"⏭  未替换 {dest}：当前没有交互终端。需要替换时运行 boss build-system {REPLACE_FLAG}"
+            return f"⏭  未替换 {dest}：当前没有交互终端。需要替换时运行 boss build-system-prompt {REPLACE_FLAG}"
         if not decision:
             return f"⏭  已保留现有的 {dest}"
 
@@ -140,7 +140,7 @@ def build_system(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="boss build-system",
+        prog="boss build-system-prompt",
         description="合成 BOOTSTRAP.md 与各 Profile 的 SYSTEM.md，并链接到 config.json 的 systemTargets。",
     )
     parser.add_argument(REPLACE_FLAG, dest="replace", action="store_true", help="目标已有内容时不再询问，备份后直接替换")
