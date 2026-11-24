@@ -32,6 +32,11 @@ class Profile:
     def synced_dir(self) -> Path:
         return self.registry_dir / ".synced"
 
+    @property
+    def system_file(self) -> Path:
+        """该 Profile 贡献给全局系统上下文的片段，可以不存在。"""
+        return self.root_dir / "SYSTEM.md"
+
 
 def validate_profile_name(name: str) -> None:
     """Profile 名必须是单层、非隐藏的目录名，避免路径穿越。"""
@@ -46,17 +51,38 @@ def validate_profile_name(name: str) -> None:
         raise ValueError(f"无效的 Profile 名称：{name!r}")
 
 
-def load_active_profile_names(config_file: Path) -> list[str]:
-    """读取本机启用的 Profile；没有 config.json 时只使用默认 Profile。"""
+def load_config(config_file: Path) -> dict:
+    """读取本机 config.json；文件不存在时视为空配置。"""
     if not config_file.is_file():
-        return []
-
+        return {}
     try:
         config = json.loads(config_file.read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:
         raise ValueError(f"本机配置不是有效 JSON：{config_file}\n{exc}") from exc
+    if not isinstance(config, dict):
+        raise ValueError(f"本机配置必须是对象：{config_file}")
+    return config
 
-    if not isinstance(config, dict) or not isinstance(config.get("activeProfiles", []), list):
+
+def load_system_targets(config_file: Path) -> list[Path]:
+    """读取需要链接到合成系统上下文的位置，支持 ~ 开头的路径。"""
+    targets = load_config(config_file).get("systemTargets", [])
+    if not isinstance(targets, list) or not all(isinstance(t, str) and t for t in targets):
+        raise ValueError(f"本机配置的 systemTargets 必须是路径字符串数组：{config_file}")
+    paths: list[Path] = []
+    for target in targets:
+        path = Path(target).expanduser()
+        if not path.is_absolute():
+            raise ValueError(f"systemTargets 只接受绝对路径或 ~ 开头的路径：{target}")
+        if path not in paths:
+            paths.append(path)
+    return paths
+
+
+def load_active_profile_names(config_file: Path) -> list[str]:
+    """读取本机启用的 Profile；没有 config.json 时只使用默认 Profile。"""
+    config = load_config(config_file)
+    if not isinstance(config.get("activeProfiles", []), list):
         raise ValueError(f"本机配置的 activeProfiles 必须是字符串数组：{config_file}")
 
     names: list[str] = []
