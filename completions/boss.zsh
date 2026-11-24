@@ -21,6 +21,7 @@ _boss_completion() {
         'show-skill:按技能名定位入口'
         'list-profiles:查看全部 Profile 及启用状态'
         'skill-doctor:检查技能规范与死链'
+        'upgrade:升级 boss 框架（拉取本仓库更新）'
         'link-claude-skills:把 ~/.claude/skills 指向本仓库'
         'sync-skills:同步第三方技能'
         'setup-runtime:安装或检查独立运行环境'
@@ -70,6 +71,10 @@ _boss_completion() {
       ;;
     sync-skills)
       options=('--check:仅检查更新，不写入文件' '-h:查看帮助' '--help:查看帮助')
+      _describe 'command option' options
+      ;;
+    upgrade)
+      options=('--check:仅检查是否有更新，不拉取' '-h:查看帮助' '--help:查看帮助')
       _describe 'command option' options
       ;;
     setup-runtime)

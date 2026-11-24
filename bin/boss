@@ -86,6 +86,11 @@ def cmd_sync(args: list[str]) -> int:
     return run_python_script(sync_script, args)
 
 
+def cmd_upgrade(args: list[str]) -> int:
+    """拉取本仓库的 Git 更新，并按变更内容刷新本机。"""
+    return run_python_script(BIN_DIR / "boss_upgrade.py", args)
+
+
 def cmd_link_claude_skills(args: list[str]) -> int:
     """把 ~/.claude/skills 指向本仓库，让 Claude Code 发现 skills-router。"""
     return run_python_script(BIN_DIR / "claude_skills.py", args)
@@ -140,6 +145,8 @@ boss - 个人 Agent 技能治理框架 CLI
                              支持传参: --include-synced（同步技能也查链接）、--strict（有警告也失败）
   sync-skills                同步默认 Profile 及 config.json 中启用的私有 Profile
                              支持传参: --check（仅检查是否有更新）
+  upgrade                    拉取本仓库 Git 更新，并按变更自动重新安装或同步技能
+                             支持传参: --check（仅检查是否有更新，不拉取）
   link-claude-skills         把 ~/.claude/skills 指向本仓库，让 Claude Code 发现 skills-router
                              已有内容时会询问；--replace-claude-skills 跳过询问，备份后直接替换
   setup-runtime              为本框架安装/检查独立沙盒运行引擎（Node/Bun/uv/Python/rg）
@@ -176,6 +183,7 @@ def main() -> int:
         "list-profiles": cmd_list_profiles,
         "skill-doctor": cmd_doctor,
         "sync-skills": cmd_sync,
+        "upgrade": cmd_upgrade,
         "setup-runtime": cmd_setup_runtime,
         "link-claude-skills": cmd_link_claude_skills,
         "_complete": cmd_complete,
