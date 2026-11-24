@@ -147,6 +147,7 @@ sh install.sh
 | `boss show-skill <技能名>` | 按名字精确定位技能入口；技能文档中写的 `/技能名` 可直接传入 |
 | `boss list-profiles` | 列出默认 Profile 与 `profiles/` 下全部私有 Profile，显示是否启用、技能数和目录 |
 | `boss skill-doctor [--include-synced] [--strict]` | 检查全部技能的 frontmatter 规范；手写技能额外检查 Markdown 死链、锚点和 `/技能名` 引用，同步技能默认跳过链接检查且只报警告 |
+| `boss upgrade [--check]` | 升级 boss 框架：拉取本仓库的 Git 更新，并按变更自动重新安装或同步技能；`--check` 只检查不拉取 |
 | `boss link-claude-skills [--replace-claude-skills]` | 把 `~/.claude/skills` 指向本仓库，让 Claude Code 发现 `skills-router` |
 | `boss sync-skills` | 同步默认 Profile 及 `config.json` 中启用的私有 Profile，对齐指纹锁定（支持 `--check` 纯只读检查） |
 | `boss setup-runtime` | 一键部署/检查独立绿色沙盒引擎 (Node/Bun/uv/Python/rg，支持 `-s` 查看状态) |
@@ -259,7 +260,9 @@ Agent 的技能发现只认**仓库根目录下的第一层**。`bin/` 里没有
 
 ### 拉取仓库更新
 
-安装脚本会把本仓库的 Git 钩子目录设为 `.githooks/`。之后 `git pull`（合并或 `--rebase` 都可以）会按拉下来的变更自动刷新本机：
+最省事的方式是运行 `boss upgrade`：它会拉取本仓库的更新，并按下面的规则刷新本机，不依赖钩子是否启用。
+
+安装脚本还会把本仓库的 Git 钩子目录设为 `.githooks/`。之后 `git pull`（合并或 `--rebase` 都可以）会按拉下来的变更自动刷新本机：
 
 - 安装脚本、`bin/`、补全脚本、`skills-router/` 或钩子本身有变化：重新运行安装脚本；
 - 只有 `sources.json` 或 `sources.lock.json` 变化：只执行 `boss sync-skills`，因为下载产物不进 Git；
