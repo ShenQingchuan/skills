@@ -28,31 +28,6 @@ from sync_common import (
     run,
     target_dir,
 )
-def load_profile_sync_source(profile: Profile, method: str):
-    """从私有 Profile 加载同步插件，公开仓库不携带具体私有实现。"""
-    if profile.name == "default":
-        raise ValueError("自定义下载方法只能由私有 Profile 提供")
-    if not re.fullmatch(r"[a-z][a-z0-9_]*", method):
-        raise ValueError(f"无效的自定义下载方法：{method!r}")
-
-    plugin_file = profile.root_dir / "bin" / f"sync_{method}.py"
-    if not plugin_file.is_file():
-        raise ValueError(f"Profile {profile.name!r} 缺少同步插件：{plugin_file}")
-    module_name = f"boss_profile_{profile.name}_{method}"
-    spec = importlib.util.spec_from_file_location(module_name, plugin_file)
-    if spec is None or spec.loader is None:
-        raise ImportError(f"无法加载同步插件：{plugin_file}")
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[module_name] = module
-    try:
-        spec.loader.exec_module(module)
-    except Exception:
-        sys.modules.pop(module_name, None)
-        raise
-    if not callable(getattr(module, "sync_source", None)):
-        raise TypeError(f"同步插件必须提供 sync_source()：{plugin_file}")
-    return module.sync_source
-
 
 BIN_DIR = Path(__file__).resolve().parent
 REPO_ROOT = BIN_DIR.parent
@@ -112,6 +87,32 @@ def clone_sparse(repo: str, ref: str, subdirs: list[str], dest: Path) -> None:
 
     if targets is not None:
         run(["git", "-C", str(dest), "sparse-checkout", "set", *targets])
+
+
+def load_profile_sync_source(profile: Profile, method: str):
+    """从私有 Profile 加载同步插件，公开仓库不携带具体私有实现。"""
+    if profile.name == "default":
+        raise ValueError("自定义下载方法只能由私有 Profile 提供")
+    if not re.fullmatch(r"[a-z][a-z0-9_]*", method):
+        raise ValueError(f"无效的自定义下载方法：{method!r}")
+
+    plugin_file = profile.root_dir / "bin" / f"sync_{method}.py"
+    if not plugin_file.is_file():
+        raise ValueError(f"Profile {profile.name!r} 缺少同步插件：{plugin_file}")
+    module_name = f"boss_profile_{profile.name}_{method}"
+    spec = importlib.util.spec_from_file_location(module_name, plugin_file)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"无法加载同步插件：{plugin_file}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[module_name] = module
+    try:
+        spec.loader.exec_module(module)
+    except Exception:
+        sys.modules.pop(module_name, None)
+        raise
+    if not callable(getattr(module, "sync_source", None)):
+        raise TypeError(f"同步插件必须提供 sync_source()：{plugin_file}")
+    return module.sync_source
 
 
 def load_lock(lock_file: Path) -> dict:

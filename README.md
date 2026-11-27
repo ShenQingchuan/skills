@@ -253,6 +253,8 @@ Agent 的技能发现只认**仓库根目录下的第一层**。`bin/` 里没有
 
 私有技能清单只需放在 `profiles/private/sources.json`，其锁文件和下载目录由同步程序维护。其他电脑没有该目录且未启用该 Profile，就只同步和展示共享技能。
 
+私有 Profile 也可以携带自己的下载器：在来源中声明 `method` 后，把实现放在 `profiles/private/bin/sync_<method>.py`，并导出 `sync_source()`。公开同步器只负责加载插件和写入统一锁文件，具体实现随私有 Profile 一起被 Git 忽略；默认 Profile 只允许内置的 Git 下载。
+
 根目录 `.gitignore` 是人工维护的固定规则，程序不会改写：
 
 ```gitignore

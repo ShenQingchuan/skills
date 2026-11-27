@@ -315,6 +315,95 @@ class WholeRepoSkillTests(unittest.TestCase):
                 self.assertFalse(sync_profile(profile, check=True))
 
 
+class CustomSourceSyncTests(unittest.TestCase):
+    def make_profile(self, root: Path, name: str = "company") -> Profile:
+        profile = Profile(name, root if name == "default" else root / "profiles" / name)
+        profile.root_dir.mkdir(parents=True, exist_ok=True)
+        profile.manifest_file.write_text(
+            json.dumps(
+                {
+                    "sources": {"private": {"method": "dummy"}},
+                    "install": [{"skill": "demo", "from": "private", "to": "skills/demo"}],
+                }
+            ),
+            encoding="utf-8",
+        )
+        return profile
+
+    def write_plugin(self, profile: Profile) -> None:
+        plugin = profile.root_dir / "bin" / "sync_dummy.py"
+        plugin.parent.mkdir(parents=True, exist_ok=True)
+        plugin.write_text(
+            '''import json
+from dataclasses import dataclass
+
+
+@dataclass
+class SyncResult:
+    source: dict
+    installed: dict
+    needs_update: bool
+    touched: list
+
+
+def sync_source(repo_root, source_id, source, entries, lock_installed, registry_dir, workdir, check):
+    profile_root = registry_dir.parent.parent
+    (profile_root / "plugin-call.json").write_text(json.dumps({
+        "sourceId": source_id,
+        "workdir": workdir.name,
+        "check": check,
+    }), encoding="utf-8")
+    installed = {}
+    if not check:
+        installed = {
+            entry["to"]: {"from": source_id, "method": source["method"]}
+            for entry in entries
+        }
+    return SyncResult(
+        source={"method": source["method"]},
+        installed=installed,
+        needs_update=not check,
+        touched=list(installed),
+    )
+''',
+            encoding="utf-8",
+        )
+
+    def test_loads_sync_handler_from_private_profile(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            profile = self.make_profile(Path(tmp))
+            self.write_plugin(profile)
+
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertTrue(sync_profile(profile))
+
+            call = json.loads((profile.root_dir / "plugin-call.json").read_text(encoding="utf-8"))
+            self.assertEqual(call, {"sourceId": "private", "workdir": "custom-0", "check": False})
+            lock = json.loads(profile.lock_file.read_text(encoding="utf-8"))
+            self.assertEqual(lock["sources"], {"private": {"method": "dummy"}})
+            self.assertEqual(lock["installed"]["skills/demo"]["method"], "dummy")
+
+    def test_default_profile_cannot_use_custom_sync_handler(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            profile = self.make_profile(Path(tmp), name="default")
+            self.write_plugin(profile)
+            with self.assertRaisesRegex(ValueError, "只能由私有 Profile 提供"):
+                sync_profile(profile)
+
+    def test_missing_sync_handler_has_actionable_error(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            profile = self.make_profile(Path(tmp))
+            with self.assertRaisesRegex(ValueError, "缺少同步插件"):
+                sync_profile(profile)
+
+    def test_rejects_invalid_sync_method(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            profile = self.make_profile(Path(tmp))
+            manifest = json.loads(profile.manifest_file.read_text(encoding="utf-8"))
+            manifest["sources"]["private"]["method"] = "../outside"
+            profile.manifest_file.write_text(json.dumps(manifest), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "无效的自定义下载方法"):
+                sync_profile(profile)
 
 
 if __name__ == "__main__":
