@@ -7,7 +7,7 @@
       "skill": "design-playful-app-icons"
     },
     "artwork/video-shotcraft": {
-      "digest": "bb323d48dd370f17ffdefec8f883d74fa0412d67990a185aa9b51f59d8603e69",
+      "digest": "4066d3d45f63bb467dba05e4e0f594a733b4d2798ff7eed910711168cac7d902",
       "from": "video-shotcraft",
       "skill": "."
     },
@@ -22,7 +22,7 @@
       "skill": "create-adaptable-composable"
     },
     "dev/frontend/impeccable": {
-      "digest": "23a2e1c9baba8a746b328a1f4aac7e384c5483f7bf9ffb3821790c67c75ad7d1",
+      "digest": "26e513645c37e34ee0fdc3e2a75a2657d4a2787a5a87408e38121526472c6d14",
       "from": "pbakaus",
       "skill": "impeccable"
     },
@@ -254,7 +254,7 @@
   },
   "sources": {
     "antfu": {
-      "commit": "4a6bb39e7b45e26402eb215393c51ccf5df1ca4c",
+      "commit": "0ecc25a6dcc805074133f7315fb6965450c70990",
       "ref": "main",
       "repo": "https://github.com/antfu/skills",
       "resolvedRef": "refs/heads/main"
@@ -272,7 +272,7 @@
       "resolvedRef": "refs/heads/main"
     },
     "mattpocock": {
-      "commit": "d65391149dbb5fe76478e76fa8d5122b2aa5a70e",
+      "commit": "bbadaa631c37af594e5a05c9cefacd9956136b18",
       "ref": "main",
       "repo": "https://github.com/mattpocock/skills",
       "resolvedRef": "refs/heads/main"
@@ -284,19 +284,19 @@
       "resolvedRef": "refs/heads/main"
     },
     "pbakaus": {
-      "commit": "b49177d32788f2dc585c42831d845dacf1ebed2c",
+      "commit": "2fc5e1459efbbf06d92c7306517c286bf12490cf",
       "ref": "main",
       "repo": "https://github.com/pbakaus/impeccable",
       "resolvedRef": "refs/heads/main"
     },
     "vercel-labs": {
-      "commit": "f0a98351ec920bd826b22c98dacf8414f04b9832",
+      "commit": "3f43a2affd9944298104b7bb39d5f241aef85e91",
       "ref": "main",
       "repo": "https://github.com/vercel-labs/agent-browser",
       "resolvedRef": "refs/heads/main"
     },
     "video-shotcraft": {
-      "commit": "59f3e9b9e936ff2bce0e18446226d770a3f2f61f",
+      "commit": "85ad62df7ab3a72e87b6bfab7dc5591fc0dde518",
       "ref": "main",
       "repo": "https://github.com/Vincentwei1021/video-shotcraft",
       "resolvedRef": "refs/heads/main"
