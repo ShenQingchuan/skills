@@ -7,7 +7,7 @@
       "skill": "design-playful-app-icons"
     },
     "artwork/video-shotcraft": {
-      "digest": "4066d3d45f63bb467dba05e4e0f594a733b4d2798ff7eed910711168cac7d902",
+      "digest": "0f4d75f7a3a2beaff5baaafe675993bfdeddfd7a7afaa0df092e9df50cc8b100",
       "from": "video-shotcraft",
       "skill": "."
     },
@@ -22,7 +22,7 @@
       "skill": "create-adaptable-composable"
     },
     "dev/frontend/impeccable": {
-      "digest": "26e513645c37e34ee0fdc3e2a75a2657d4a2787a5a87408e38121526472c6d14",
+      "digest": "58896fbd037da4a2f518855bc3c830344f4016bbaa2cdcff61d3ac451404c95e",
       "from": "pbakaus",
       "skill": "impeccable"
     },
@@ -272,7 +272,7 @@
       "resolvedRef": "refs/heads/main"
     },
     "mattpocock": {
-      "commit": "bbadaa631c37af594e5a05c9cefacd9956136b18",
+      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
       "ref": "main",
       "repo": "https://github.com/mattpocock/skills",
       "resolvedRef": "refs/heads/main"
@@ -284,19 +284,19 @@
       "resolvedRef": "refs/heads/main"
     },
     "pbakaus": {
-      "commit": "2fc5e1459efbbf06d92c7306517c286bf12490cf",
+      "commit": "d0a9235405a0e7878f6dc674679806d580fd5d8e",
       "ref": "main",
       "repo": "https://github.com/pbakaus/impeccable",
       "resolvedRef": "refs/heads/main"
     },
     "vercel-labs": {
-      "commit": "3f43a2affd9944298104b7bb39d5f241aef85e91",
+      "commit": "f70fe8d918b364ad735d5535c853893d15d32cdb",
       "ref": "main",
       "repo": "https://github.com/vercel-labs/agent-browser",
       "resolvedRef": "refs/heads/main"
     },
     "video-shotcraft": {
-      "commit": "85ad62df7ab3a72e87b6bfab7dc5591fc0dde518",
+      "commit": "28c4648da7ad101cfdce7dd0576d646dca8dc439",
       "ref": "main",
       "repo": "https://github.com/Vincentwei1021/video-shotcraft",
       "resolvedRef": "refs/heads/main"
