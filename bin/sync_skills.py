@@ -310,7 +310,7 @@ def rebuild_system_context() -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="同步默认 Profile 及 config.json 中启用的私有 Profile")
+    parser = argparse.ArgumentParser(prog="boss sync-skills", description="同步默认 Profile 及 config.json 中启用的私有 Profile")
     parser.add_argument("--check", action="store_true", help="只检查更新，不写任何文件")
     args = parser.parse_args()
 

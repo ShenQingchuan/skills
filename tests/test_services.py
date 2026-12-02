@@ -176,6 +176,24 @@ class ServiceCommandTests(unittest.TestCase):
         daemon_script = launch.call_args.args[0][2]
         self.assertIn("stdin=subprocess.DEVNULL", daemon_script)
 
+    def test_help_prints_usage_without_side_effects(self) -> None:
+        for command, handler in (("kanban", boss_services.cmd_kanban), ("code", boss_services.cmd_code)):
+            for flag in ("--help", "-h"):
+                output = io.StringIO()
+                with (
+                    patch.object(boss_services, "ensure_kanban_installed") as install,
+                    patch.object(boss_services, "create_detached_process") as launch,
+                    contextlib.redirect_stdout(output),
+                ):
+                    self.assertEqual(handler([str(self.project), flag]), 0)
+                install.assert_not_called()
+                launch.assert_not_called()
+                self.assertIn(f"boss {command}", output.getvalue())
+
+    def test_unknown_service_option_is_rejected(self) -> None:
+        with self.assertRaisesRegex(ValueError, "未知选项"):
+            boss_services.parse_service_args(["--bogus"], 5173)
+
     def test_state_file_is_human_readable_json(self) -> None:
         registry = ServiceRegistry(self.state_dir)
         registry.put("kanban", self.project, 5173, 123)

@@ -406,5 +406,19 @@ def sync_source(repo_root, source_id, source, entries, lock_installed, registry_
                 sync_profile(profile)
 
 
+
+class ListSkillsCliTests(unittest.TestCase):
+    def test_help_flag_prints_usage(self) -> None:
+        for flag in ("--help", "-h"):
+            result = subprocess.run(
+                [sys.executable, str(LIST_SCRIPT), flag],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("usage: boss list-skills", result.stdout)
+            self.assertNotIn("指定分类不存在", result.stderr)
+
 if __name__ == "__main__":
     unittest.main()

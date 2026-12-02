@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import sys
@@ -292,11 +293,23 @@ def skill_directory_completions(profiles: list[Profile], prefix: str) -> list[st
     ]
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="boss list-skills",
+        description="无参数时查看顶层技能概览；指定分类路径时完整展开该子树。",
+    )
+    parser.add_argument(
+        "path",
+        nargs="?",
+        default="",
+        help="分类路径，例如 dev/frontend；省略时显示顶层概览",
+    )
+    args = parser.parse_args(argv)
+
     try:
         profiles = load_profiles(REPO_ROOT)
         tree = collect_tree(profiles)
-        arg_path = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1].strip() else ""
+        arg_path = args.path.strip()
         tree, selected_path = select_category(tree, arg_path)
     except ValueError as exc:
         print(f"❌ {exc}", file=sys.stderr)

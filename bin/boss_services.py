@@ -351,6 +351,32 @@ def stop_server_by_port(port: int) -> bool:
     return stopped
 
 
+SERVICE_USAGE = {
+    "kanban": """用法: boss kanban [stop] [项目路径] [-p, --port <端口>]
+
+启动或停止项目工作区 .agents/kanban/ 下的网页看板服务。
+
+参数:
+  stop              停止当前项目的看板服务
+  项目路径          项目工作区目录，默认为当前目录
+  -p, --port <端口> 指定端口，默认 5173
+  -h, --help        显示帮助信息""",
+    "code": """用法: boss code [stop] [项目路径] [-p, --port <端口>]
+
+启动或停止轻量网页 VS Code 编辑器（基于 coderaft），闲置 2 小时自动关闭。
+
+参数:
+  stop              停止当前项目的网页编辑器
+  项目路径          要打开的项目目录，默认为当前目录
+  -p, --port <端口> 指定端口，默认 6063
+  -h, --help        显示帮助信息""",
+}
+
+
+def wants_help(args: list[str]) -> bool:
+    return any(arg in ("-h", "--help") for arg in args)
+
+
 def parse_service_args(args: list[str], default_port: int) -> tuple[Path, int, bool, bool]:
     """解析服务命令共用的项目路径、停止标记和端口参数。"""
     project_root = Path.cwd()
@@ -383,7 +409,7 @@ def parse_service_args(args: list[str], default_port: int) -> tuple[Path, int, b
             project_root = Path(arg).resolve()
             index += 1
         else:
-            index += 1
+            raise ValueError(f"未知选项: {arg}")
     if not 1 <= port <= 65535:
         raise ValueError(f"端口必须在 1-65535 之间: {port}")
     return project_root.resolve(), port, is_stop, port_explicit
@@ -424,6 +450,9 @@ def service_name(service: str) -> str:
 
 def cmd_kanban(args: list[str]) -> int:
     """启动、复用或停止指定项目的网页看板服务。"""
+    if wants_help(args):
+        print(SERVICE_USAGE["kanban"])
+        return 0
     try:
         project_root, port, is_stop, port_explicit = parse_service_args(args, 5173)
     except ValueError as error:
@@ -489,6 +518,9 @@ def print_kanban_report(record: dict, reused: bool) -> None:
 
 def cmd_code(args: list[str]) -> int:
     """启动、复用或停止带闲置自动关闭的网页编辑器。"""
+    if wants_help(args):
+        print(SERVICE_USAGE["code"])
+        return 0
     try:
         project_root, port, is_stop, port_explicit = parse_service_args(args, 6063)
     except ValueError as error:

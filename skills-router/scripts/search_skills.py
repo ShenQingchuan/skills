@@ -138,6 +138,7 @@ def positive_int(value: str) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
+        prog="boss search-skills",
         description="搜索全部技能；查询字符串可包含多个以空白分隔的关键词。"
     )
     parser.add_argument("query", help='带引号的关键词字符串，例如 "vue testing"')
