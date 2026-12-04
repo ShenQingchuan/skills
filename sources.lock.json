@@ -7,7 +7,7 @@
       "skill": "design-playful-app-icons"
     },
     "artwork/video-shotcraft": {
-      "digest": "4d5136e69e39fd0e61a1bb5a52e39f1d40e160d8dc3fa508f23b2036c25b2b03",
+      "digest": "e4113936a44c45b9ece7817cdfb0d2aaf1aa390e0b1138e0a1f0a8f11673b0c7",
       "from": "video-shotcraft",
       "skill": "."
     },
@@ -90,6 +90,41 @@
       "digest": "332a2f291b11b4524f790febbf1e8c80a82697f1137f8e37402b059c0c1cd846",
       "from": "vuejs-ai",
       "skill": "vue-testing-best-practices"
+    },
+    "fast-ships/cloudflare/cf-cli": {
+      "digest": "753946ae6e0671d53c91a5596cd41191f40b35989fa7dd52f46e65e76b0b2696",
+      "from": "cloudflare",
+      "skill": "cf-cli"
+    },
+    "fast-ships/cloudflare/cloudflare": {
+      "digest": "1c17d566ec9d2569cdfb87167d5ea4706776289a64f8fb52687507eb9570628a",
+      "from": "cloudflare",
+      "skill": "cloudflare"
+    },
+    "fast-ships/cloudflare/cloudflare-app-bootstrap": {
+      "digest": "9d59e32e4c73f34b0aa96b5f50f0286c17072c30a9bb453f3643fe1d06df6785",
+      "from": "cloudflare",
+      "skill": "cloudflare-app-bootstrap"
+    },
+    "fast-ships/cloudflare/workers-best-practices": {
+      "digest": "31b0b6a652f47db24de9e421cafcc5446fd9489392ef57a45c8eb020bb944972",
+      "from": "cloudflare",
+      "skill": "workers-best-practices"
+    },
+    "fast-ships/cloudflare/workers-development": {
+      "digest": "814f7e6bb78d4a0dfb23ca1144efa9b24d389d9b9364ff194c653a76263b8f7c",
+      "from": "cloudflare",
+      "skill": "workers-development"
+    },
+    "fast-ships/cloudflare/wrangler": {
+      "digest": "43d6e7641fdac187c060ae9820b8558dd801a38e6703c8920439258197643d15",
+      "from": "cloudflare",
+      "skill": "wrangler"
+    },
+    "fast-ships/void": {
+      "digest": "622ef2f978e3a0a1d9ec51172845fdc770c84148076ec07f5688247fd27e539f",
+      "from": "voidzero",
+      "skill": "void"
     },
     "office/lark/lark-approval": {
       "digest": "c29890a558d1ac2a296ab0cfcebb703db42fb569612f7ad8720aaea7c801cbbf",
@@ -254,7 +289,7 @@
   },
   "sources": {
     "antfu": {
-      "commit": "0ecc25a6dcc805074133f7315fb6965450c70990",
+      "commit": "891e3274dce6202665d6ad8bf5c5e629c102f31f",
       "ref": "main",
       "repo": "https://github.com/antfu/skills",
       "resolvedRef": "refs/heads/main"
@@ -265,6 +300,12 @@
       "repo": "https://github.com/chunkithwang/design-playful-app-icons",
       "resolvedRef": "refs/heads/main"
     },
+    "cloudflare": {
+      "commit": "47dfc2ce969bf62acf8bc231198ade4bb02712e0",
+      "ref": "main",
+      "repo": "https://github.com/cloudflare/skills",
+      "resolvedRef": "refs/heads/main"
+    },
     "larksuite": {
       "commit": "71f8b946f483575999994023b31453eddf8110e8",
       "ref": "main",
@@ -272,7 +313,7 @@
       "resolvedRef": "refs/heads/main"
     },
     "mattpocock": {
-      "commit": "58af1d77d729302e277e034758973e42561a63f8",
+      "commit": "e4d08bbd9e963d9c2ffabefe892a6b2e7f3d1ed1",
       "ref": "main",
       "repo": "https://github.com/mattpocock/skills",
       "resolvedRef": "refs/heads/main"
@@ -284,21 +325,27 @@
       "resolvedRef": "refs/heads/main"
     },
     "pbakaus": {
-      "commit": "837f3a633eb52df8d0443b8b2cc67e06e8792a4d",
+      "commit": "63469aab280ac4e0829ef97f85f7a224c85569ca",
       "ref": "main",
       "repo": "https://github.com/pbakaus/impeccable",
       "resolvedRef": "refs/heads/main"
     },
     "vercel-labs": {
-      "commit": "90266338233d36efad9d037c989d7e70e67cb321",
+      "commit": "d4dff9dfdb2656785d3e3ede9ae89f28c06b8c7d",
       "ref": "main",
       "repo": "https://github.com/vercel-labs/agent-browser",
       "resolvedRef": "refs/heads/main"
     },
     "video-shotcraft": {
-      "commit": "4f1fa2d735fae349f40500d9b77d4d478cc56609",
+      "commit": "c358f0c84e17d731fd4b16a96b4389675c8dc4bd",
       "ref": "main",
       "repo": "https://github.com/Vincentwei1021/video-shotcraft",
+      "resolvedRef": "refs/heads/main"
+    },
+    "voidzero": {
+      "commit": "88e9a5673e0457c63a624746844bc513956d5611",
+      "ref": "main",
+      "repo": "https://github.com/voidzero-dev/void",
       "resolvedRef": "refs/heads/main"
     },
     "vuejs-ai": {

@@ -46,6 +46,16 @@
       "repo": "https://github.com/Vincentwei1021/video-shotcraft",
       "ref": "main",
       "skillsDir": "."
+    },
+    "cloudflare": {
+      "repo": "https://github.com/cloudflare/skills",
+      "ref": "main",
+      "skillsDir": "skills"
+    },
+    "voidzero": {
+      "repo": "https://github.com/voidzero-dev/void",
+      "ref": "main",
+      "skillsDir": "packages/void/skills"
     }
   },
   "categories": {
@@ -55,29 +65,150 @@
     "office": "办公软件与协作平台能力。",
     "office/lark": "飞书开放能力，按审批、文档、日历、消息等产品拆开。",
     "workflow": "需求、任务、方案评审与交付管理。",
-    "writing": "文档撰写、图表绘制与变更说明。"
+    "writing": "文档撰写、图表绘制与变更说明。",
+    "fast-ships": "小型全栈应用的快速交付：Void 工具链 + Cloudflare 平台，从开发、上线到运维。",
+    "fast-ships/cloudflare": "Cloudflare 官方技能：产品选型、cf 与 wrangler 命令行、Workers 开发规范与本地调试。"
   },
   "install": [
-    { "skill": "vue", "from": "antfu", "to": "dev/frontend/vue" },
-    { "skill": "agent-browser", "from": "vercel-labs", "to": "dev/agent-browser" },
-    { "skill": "pinia", "from": "antfu", "to": "dev/frontend/pinia" },
-    { "skill": "vite", "from": "antfu", "to": "dev/frontend/vite" },
-    { "skill": "vitepress", "from": "antfu", "to": "dev/frontend/vitepress" },
-    { "skill": "vitest", "from": "antfu", "to": "dev/frontend/vitest" },
-    { "skill": "react-doctor", "from": "millionco", "to": "dev/frontend/react-doctor" },
-    { "skill": "impeccable", "from": "pbakaus", "to": "dev/frontend/impeccable" },
-    { "skill": "unocss", "from": "antfu", "to": "dev/frontend/unocss" },
-    { "skill": "pnpm", "from": "antfu", "to": "dev/frontend/pnpm" },
-    { "skill": "vue-best-practices", "from": "vuejs-ai", "to": "dev/frontend/vue-best-practices" },
-    { "skill": "vue-debug-guides", "from": "vuejs-ai", "to": "dev/frontend/vue-debug-guides" },
-    { "skill": "vue-pinia-best-practices", "from": "vuejs-ai", "to": "dev/frontend/vue-pinia-best-practices" },
-    { "skill": "vue-router-best-practices", "from": "vuejs-ai", "to": "dev/frontend/vue-router-best-practices" },
-    { "skill": "vue-testing-best-practices", "from": "vuejs-ai", "to": "dev/frontend/vue-testing-best-practices" },
-    { "skill": "create-adaptable-composable", "from": "vuejs-ai", "to": "dev/frontend/create-adaptable-composable" },
-    { "skill": "productivity/grilling", "from": "mattpocock", "to": "workflow/grilling" },    
-    { "skill": "productivity/writing-for-agents", "from": "mattpocock", "to": "writing/writing-for-agents" },
-    { "skill": "design-playful-app-icons", "from": "chunkithwang", "to": "artwork/design-playful-app-icons" },
-    { "skill": ".", "from": "video-shotcraft", "to": "artwork/video-shotcraft" },
-    { "skill": "*", "from": "larksuite", "to": "office/lark" }
+    {
+      "skill": "vue",
+      "from": "antfu",
+      "to": "dev/frontend/vue"
+    },
+    {
+      "skill": "agent-browser",
+      "from": "vercel-labs",
+      "to": "dev/agent-browser"
+    },
+    {
+      "skill": "pinia",
+      "from": "antfu",
+      "to": "dev/frontend/pinia"
+    },
+    {
+      "skill": "vite",
+      "from": "antfu",
+      "to": "dev/frontend/vite"
+    },
+    {
+      "skill": "vitepress",
+      "from": "antfu",
+      "to": "dev/frontend/vitepress"
+    },
+    {
+      "skill": "vitest",
+      "from": "antfu",
+      "to": "dev/frontend/vitest"
+    },
+    {
+      "skill": "react-doctor",
+      "from": "millionco",
+      "to": "dev/frontend/react-doctor"
+    },
+    {
+      "skill": "impeccable",
+      "from": "pbakaus",
+      "to": "dev/frontend/impeccable"
+    },
+    {
+      "skill": "unocss",
+      "from": "antfu",
+      "to": "dev/frontend/unocss"
+    },
+    {
+      "skill": "pnpm",
+      "from": "antfu",
+      "to": "dev/frontend/pnpm"
+    },
+    {
+      "skill": "vue-best-practices",
+      "from": "vuejs-ai",
+      "to": "dev/frontend/vue-best-practices"
+    },
+    {
+      "skill": "vue-debug-guides",
+      "from": "vuejs-ai",
+      "to": "dev/frontend/vue-debug-guides"
+    },
+    {
+      "skill": "vue-pinia-best-practices",
+      "from": "vuejs-ai",
+      "to": "dev/frontend/vue-pinia-best-practices"
+    },
+    {
+      "skill": "vue-router-best-practices",
+      "from": "vuejs-ai",
+      "to": "dev/frontend/vue-router-best-practices"
+    },
+    {
+      "skill": "vue-testing-best-practices",
+      "from": "vuejs-ai",
+      "to": "dev/frontend/vue-testing-best-practices"
+    },
+    {
+      "skill": "create-adaptable-composable",
+      "from": "vuejs-ai",
+      "to": "dev/frontend/create-adaptable-composable"
+    },
+    {
+      "skill": "productivity/grilling",
+      "from": "mattpocock",
+      "to": "workflow/grilling"
+    },
+    {
+      "skill": "productivity/writing-for-agents",
+      "from": "mattpocock",
+      "to": "writing/writing-for-agents"
+    },
+    {
+      "skill": "design-playful-app-icons",
+      "from": "chunkithwang",
+      "to": "artwork/design-playful-app-icons"
+    },
+    {
+      "skill": ".",
+      "from": "video-shotcraft",
+      "to": "artwork/video-shotcraft"
+    },
+    {
+      "skill": "*",
+      "from": "larksuite",
+      "to": "office/lark"
+    },
+    {
+      "skill": "cloudflare",
+      "from": "cloudflare",
+      "to": "fast-ships/cloudflare/cloudflare"
+    },
+    {
+      "skill": "cf-cli",
+      "from": "cloudflare",
+      "to": "fast-ships/cloudflare/cf-cli"
+    },
+    {
+      "skill": "wrangler",
+      "from": "cloudflare",
+      "to": "fast-ships/cloudflare/wrangler"
+    },
+    {
+      "skill": "workers-best-practices",
+      "from": "cloudflare",
+      "to": "fast-ships/cloudflare/workers-best-practices"
+    },
+    {
+      "skill": "workers-development",
+      "from": "cloudflare",
+      "to": "fast-ships/cloudflare/workers-development"
+    },
+    {
+      "skill": "cloudflare-app-bootstrap",
+      "from": "cloudflare",
+      "to": "fast-ships/cloudflare/cloudflare-app-bootstrap"
+    },
+    {
+      "skill": "void",
+      "from": "voidzero",
+      "to": "fast-ships/void"
+    }
   ]
 }
