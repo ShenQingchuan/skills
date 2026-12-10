@@ -7,7 +7,7 @@
       "skill": "design-playful-app-icons"
     },
     "artwork/video-shotcraft": {
-      "digest": "5652bd8d6fe263abb50305ad717e8f9b4a5e965765430968cc68123282c21785",
+      "digest": "b26cb4ca8af0e56ad1029929af473a1577f1874c21d94db6089fb9669f9195e1",
       "from": "video-shotcraft",
       "skill": "."
     },
@@ -97,7 +97,7 @@
       "skill": "cf-cli"
     },
     "fast-ships/cloudflare/cloudflare": {
-      "digest": "1c17d566ec9d2569cdfb87167d5ea4706776289a64f8fb52687507eb9570628a",
+      "digest": "704b1c76e686f2eb8ae6e591b8ea48105d70a9db0299650e8d5d4f6a868294da",
       "from": "cloudflare",
       "skill": "cloudflare"
     },
@@ -122,7 +122,7 @@
       "skill": "wrangler"
     },
     "fast-ships/void": {
-      "digest": "622ef2f978e3a0a1d9ec51172845fdc770c84148076ec07f5688247fd27e539f",
+      "digest": "8ce32d47b558506240f4e249e1ba7e54a88efbb026e4020f0dea5c40c44a3de9",
       "from": "voidzero",
       "skill": "void"
     },
@@ -163,7 +163,7 @@
       "suite": "office/lark"
     },
     "office/lark/lark-doc": {
-      "digest": "59e64577aabf95942d847979cf3be4c348909085899f612b4954d7a2ddae6c0b",
+      "digest": "dd4a8b5e2ec323e9124da05a589b6241c08c2e913338ed505582a85c6932a109",
       "from": "larksuite",
       "skill": "lark-doc",
       "suite": "office/lark"
@@ -277,7 +277,7 @@
       "suite": "office/lark"
     },
     "workflow/grilling": {
-      "digest": "6a8e87b2fae55583ddf66d5153d7e8459242b2b50cfc333a16ed2e5eff655956",
+      "digest": "b97636c197d5c756bce6cf25303c078e0bab4ccdb32ccd29a65a14f814344cbb",
       "from": "mattpocock",
       "skill": "productivity/grilling"
     },
@@ -289,7 +289,7 @@
   },
   "sources": {
     "antfu": {
-      "commit": "891e3274dce6202665d6ad8bf5c5e629c102f31f",
+      "commit": "4d26183aa3b91563455ad335ddaecd110711b59c",
       "ref": "main",
       "repo": "https://github.com/antfu/skills",
       "resolvedRef": "refs/heads/main"
@@ -301,19 +301,19 @@
       "resolvedRef": "refs/heads/main"
     },
     "cloudflare": {
-      "commit": "47dfc2ce969bf62acf8bc231198ade4bb02712e0",
+      "commit": "a1a43d22585ad23bc4e51dc45dd70be030315939",
       "ref": "main",
       "repo": "https://github.com/cloudflare/skills",
       "resolvedRef": "refs/heads/main"
     },
     "larksuite": {
-      "commit": "71f8b946f483575999994023b31453eddf8110e8",
+      "commit": "0a061e4c811dbb208b2aa0f8dba826fef1a05d6b",
       "ref": "main",
       "repo": "https://github.com/larksuite/cli",
       "resolvedRef": "refs/heads/main"
     },
     "mattpocock": {
-      "commit": "3e16bfae7f8810fc16e49adce5e7fe0773c79762",
+      "commit": "1fffdf0c54d934d4cde43044cdf7477ec5284dfd",
       "ref": "main",
       "repo": "https://github.com/mattpocock/skills",
       "resolvedRef": "refs/heads/main"
@@ -325,25 +325,25 @@
       "resolvedRef": "refs/heads/main"
     },
     "pbakaus": {
-      "commit": "2c8eadfe116fd49e53ac8bc7e0b90495758335e5",
+      "commit": "6b31da1dc1b88259f599e00dd33099cf17b0dda2",
       "ref": "main",
       "repo": "https://github.com/pbakaus/impeccable",
       "resolvedRef": "refs/heads/main"
     },
     "vercel-labs": {
-      "commit": "f5457eab66a1f086deb6a0052bad0df7003a9b96",
+      "commit": "b45665d133b09360c3f1120dd71b9ffbcd550725",
       "ref": "main",
       "repo": "https://github.com/vercel-labs/agent-browser",
       "resolvedRef": "refs/heads/main"
     },
     "video-shotcraft": {
-      "commit": "4f563b92a0faa6d401ed67249c369609cc304c60",
+      "commit": "24243efc76d8b73f5d21345f3bd077eb68ad7777",
       "ref": "main",
       "repo": "https://github.com/Vincentwei1021/video-shotcraft",
       "resolvedRef": "refs/heads/main"
     },
     "voidzero": {
-      "commit": "2e4b0d25341427b5f548c41264b11641ea4aa1b5",
+      "commit": "73b033919138e87e9014f9f67d48647349aff21b",
       "ref": "main",
       "repo": "https://github.com/voidzero-dev/void",
       "resolvedRef": "refs/heads/main"
