@@ -22,7 +22,7 @@
       "skill": "create-adaptable-composable"
     },
     "dev/frontend/impeccable": {
-      "digest": "2ac9550e4bc3eac1fee48dcba76b79751ef15756ad622ce1445034942fa0ebc5",
+      "digest": "240fa8eec8775f11df1ed4b0229e6ea482fc6f8c3ee71ca741d2c8cd4bdaa598",
       "from": "pbakaus",
       "skill": "impeccable"
     },
@@ -122,7 +122,7 @@
       "skill": "wrangler"
     },
     "fast-ships/void": {
-      "digest": "8ce32d47b558506240f4e249e1ba7e54a88efbb026e4020f0dea5c40c44a3de9",
+      "digest": "48b986dbd20951e17b37bb59605d1c4fe353e2b72d39f39ad3803b815e1c9248",
       "from": "voidzero",
       "skill": "void"
     },
@@ -259,7 +259,7 @@
       "suite": "office/lark"
     },
     "office/lark/lark-wiki": {
-      "digest": "42b33625cba4cc290dca16e47c8e2019577c8d33177f9e7500497d60388e2d41",
+      "digest": "1f8864cc5839bb3a5ffd147733acad951b7a5af24d7f297e6ad99da6acb8fb30",
       "from": "larksuite",
       "skill": "lark-wiki",
       "suite": "office/lark"
@@ -307,13 +307,13 @@
       "resolvedRef": "refs/heads/main"
     },
     "larksuite": {
-      "commit": "0a061e4c811dbb208b2aa0f8dba826fef1a05d6b",
+      "commit": "ed1250820a5838b150a94488a8ecde50a0bdf009",
       "ref": "main",
       "repo": "https://github.com/larksuite/cli",
       "resolvedRef": "refs/heads/main"
     },
     "mattpocock": {
-      "commit": "1fffdf0c54d934d4cde43044cdf7477ec5284dfd",
+      "commit": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
       "ref": "main",
       "repo": "https://github.com/mattpocock/skills",
       "resolvedRef": "refs/heads/main"
@@ -325,13 +325,13 @@
       "resolvedRef": "refs/heads/main"
     },
     "pbakaus": {
-      "commit": "6b31da1dc1b88259f599e00dd33099cf17b0dda2",
+      "commit": "bc91dceb9443dfa14e8c2f4b1e50cfeb30a8d382",
       "ref": "main",
       "repo": "https://github.com/pbakaus/impeccable",
       "resolvedRef": "refs/heads/main"
     },
     "vercel-labs": {
-      "commit": "b45665d133b09360c3f1120dd71b9ffbcd550725",
+      "commit": "773f26e7a8913fb424aee166bfe63a06c4a887b8",
       "ref": "main",
       "repo": "https://github.com/vercel-labs/agent-browser",
       "resolvedRef": "refs/heads/main"
@@ -343,7 +343,7 @@
       "resolvedRef": "refs/heads/main"
     },
     "voidzero": {
-      "commit": "73b033919138e87e9014f9f67d48647349aff21b",
+      "commit": "059358a6415480add15e51d7ade59ce372541386",
       "ref": "main",
       "repo": "https://github.com/voidzero-dev/void",
       "resolvedRef": "refs/heads/main"
