@@ -1,4 +1,4 @@
-# boss CLI 的 PowerShell 原生命令补全。
+﻿# boss CLI 的 PowerShell 原生命令补全。
 $BossArgumentCompleter = {
     param($wordToComplete, $commandAst, $cursorPosition)
 
@@ -11,7 +11,7 @@ $BossArgumentCompleter = {
         if ($wordToComplete.StartsWith("-")) {
             $candidates = @("-h", "--help")
         } else {
-            $candidates = @("kanban", "code", "list-skills", "search-skills", "show-skill", "list-profiles", "skill-doctor", "link-claude-skills", "sync-skills", "build-system-prompt", "upgrade", "setup-runtime", "bun", "uv", "python", "node", "npm")
+            $candidates = @("kanban", "code", "list-skills", "search-skills", "show-skill", "overview", "list-profiles", "skill-doctor", "link-claude-skills", "sync-skills", "build-system-prompt", "upgrade", "setup-runtime", "bun", "uv", "python", "node", "npm")
         }
     } else {
         switch ($command) {
@@ -20,6 +20,14 @@ $BossArgumentCompleter = {
             }
             "list-skills" {
                 $candidates = @(& boss _complete skill-dirs $wordToComplete 2>$null)
+            }
+            "overview" {
+                $options = @("--tree", "--json", "-i", "--interactive", "-h", "--help")
+                if ($wordToComplete.StartsWith("-")) {
+                    $candidates = $options
+                } else {
+                    $candidates = @(& boss _complete profiles $wordToComplete 2>$null) + $options
+                }
             }
             "search-skills" {
                 $candidates = @("--limit", "-h", "--help")

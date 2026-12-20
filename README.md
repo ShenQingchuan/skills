@@ -145,6 +145,7 @@ sh install.sh
 | `boss list-skills [分类路径]` | 无参数时只显示顶层分类、递归技能数与分类说明；指定路径时完整展开该子树，展示技能描述与绝对入口路径 |
 | `boss search-skills "<关键词>" [--limit 5]` | 搜索全部技能；一个带引号的字符串可包含多个空白分隔的关键词，命中越多、字段越重要、词越少见则排名越前；短英文词按整词匹配 |
 | `boss show-skill <技能名>` | 按名字精确定位技能入口；技能文档中写的 `/技能名` 可直接传入 |
+| `boss overview [Profile名] [--tree \| --json \| -i]` | 默认输出全部 Profile、激活状态与分类简略纵览（便于 Agent 与命令行直接检索）；指定 `<Profile名>` 或 `--tree` 展开完整技能树、描述与来源，`--json` 输出结构化数据，传 `-i` / `--interactive` 进入只读交互式浏览 |
 | `boss list-profiles` | 列出默认 Profile 与 `profiles/` 下全部私有 Profile，显示是否启用、技能数和目录 |
 | `boss skill-doctor [--include-synced] [--strict]` | 检查全部技能的 frontmatter 规范；手写技能额外检查 Markdown 死链、锚点和 `/技能名` 引用，同步技能默认跳过链接检查且只报警告 |
 | `boss upgrade [--check]` | 升级 boss 框架：拉取本仓库的 Git 更新，并按变更自动重新安装或同步技能；`--check` 只检查不拉取 |
@@ -204,6 +205,7 @@ boss python -m unittest discover -s tests -v
 │   ├── boss                       ← 框架统一 CLI 入口
 │   ├── boss_runtime.py            ← 沙盒工具定位、检查与参数透传
 │   ├── boss_services.py           ← 看板与网页编辑器服务
+│   ├── overview.py                ← Profile 与技能树「纵览」（静态输出与交互式 TUI）
 │   ├── skill_boss_profiles.py     ← Profile 路径与本机配置的统一约定
 │   ├── skill_doctor.py            ← 技能规范与死链检查
 │   ├── claude_skills.py           ← 让 ~/.claude/skills 指向本仓库
@@ -378,6 +380,7 @@ Git 来源支持「单品挑选」与「整套镜像」两种引入方式：
 | 本地新建原创技能 | 在 `registry/` 对应分类下新建即可，受 Git 自动跟踪保护 |
 | 调整路由规则 | `skills-router/SKILL.md` |
 | 调整技能概览或子树展示 | `skills-router/scripts/list_skills.py` |
+| 调整 Profile 与技能纵览 | `bin/overview.py` |
 | 调整技能搜索与排序 | `skills-router/scripts/search_skills.py` |
 | 给分类目录写概览与搜索说明 | 对应 Profile 的 `sources.json` 里的 `categories` |
 | 新增或修改原创技能后自查 | 跑 `boss skill-doctor` |

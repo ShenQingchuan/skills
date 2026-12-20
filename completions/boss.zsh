@@ -3,7 +3,7 @@
 # boss CLI 的 zsh 补全：子命令、选项和技能分类目录。
 _boss_completion() {
   local cur prev command
-  local -a commands options skill_dirs actions
+  local -a commands options skill_dirs profiles actions
   cur="${words[CURRENT]}"
   prev="${words[CURRENT - 1]}"
   command="${words[2]}"
@@ -19,6 +19,7 @@ _boss_completion() {
         'list-skills:查看技能概览或完整子树'
         'search-skills:按多个关键词搜索技能'
         'show-skill:按技能名定位入口'
+        'overview:查看全部 Profile、激活状态与技能分类纵览'
         'list-profiles:查看全部 Profile 及启用状态'
         'skill-doctor:检查技能规范与死链'
         'upgrade:升级 boss 框架（拉取本仓库更新）'
@@ -54,6 +55,22 @@ _boss_completion() {
     list-skills)
       skill_dirs=("${(@f)$(command boss _complete skill-dirs "$cur" 2>/dev/null)}")
       (( ${#skill_dirs} )) && _describe 'skill directory' skill_dirs
+      ;;
+    overview)
+      if [[ "$cur" == -* ]]; then
+        options=(
+          '--tree:完整展开各 Profile 技能树'
+          '--json:输出 JSON 格式'
+          '-i:启动只读交互式纵览界面'
+          '--interactive:启动只读交互式纵览界面'
+          '-h:查看帮助'
+          '--help:查看帮助'
+        )
+        _describe 'command option' options
+      else
+        profiles=(${(f)"$(command boss _complete profiles "$cur" 2>/dev/null)"})
+        (( ${#profiles} )) && _describe 'profile' profiles
+      fi
       ;;
     search-skills)
       if [[ "$prev" == "--limit" ]]; then

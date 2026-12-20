@@ -12,7 +12,11 @@ from pathlib import Path
 
 from boss_runtime import RUNTIME_COMMANDS, cmd_runtime
 from boss_services import cmd_code, cmd_kanban
-from skill_boss_profiles import load_profiles
+from skill_boss_profiles import (
+    discover_profile_names,
+    load_active_profile_names,
+    load_profiles,
+)
 
 
 # 定位仓库根目录与内部 bin 目录
@@ -43,14 +47,35 @@ def complete_skill_dirs(prefix: str) -> list[str]:
         return []
 
 
+def complete_profiles(prefix: str) -> list[str]:
+    """列出本机全部 Profile 名称，供 Shell 补全使用。"""
+    discovered = discover_profile_names(ROOT_DIR)
+    try:
+        active = load_active_profile_names(ROOT_DIR / "config.json")
+    except ValueError:
+        active = []
+
+    names: list[str] = []
+    for name in ["default", *active, *discovered]:
+        if name not in names and name.startswith(prefix):
+            names.append(name)
+    return names
+
+
 def cmd_complete(args: list[str]) -> int:
     """为 Shell 补全脚本提供机器可读的数据。"""
-    if not args or args[0] != "skill-dirs":
+    if not args:
         return 1
     prefix = args[1] if len(args) > 1 else ""
-    for path in complete_skill_dirs(prefix):
-        print(path)
-    return 0
+    if args[0] == "skill-dirs":
+        for path in complete_skill_dirs(prefix):
+            print(path)
+        return 0
+    if args[0] == "profiles":
+        for name in complete_profiles(prefix):
+            print(name)
+        return 0
+    return 1
 
 
 def cmd_list(args: list[str]) -> int:
@@ -68,6 +93,11 @@ def cmd_search(args: list[str]) -> int:
 def cmd_show(args: list[str]) -> int:
     """按技能名精确定位入口 SKILL.md。"""
     return run_python_script(ROUTER_SCRIPTS_DIR / "show_skill.py", args)
+
+
+def cmd_overview(args: list[str]) -> int:
+    """查看全部 Profile、激活状态及下属技能分类纵览（默认简略输出）。"""
+    return run_python_script(BIN_DIR / "overview.py", args)
 
 
 def cmd_list_profiles(args: list[str]) -> int:
@@ -145,6 +175,8 @@ boss - 个人 Agent 技能治理框架 CLI
                              支持传参: --limit 5（默认显示前 5 条）
   show-skill <技能名>         按名字精确定位技能入口，可直接传入文档中的 /技能名
                              例如: boss show-skill /create-spec
+  overview [Profile名]       查看全部 Profile、激活状态及下属技能分类纵览（默认简略输出）
+                             支持传参: --tree（展开技能树）、--json、-i/--interactive（交互式浏览）
   list-profiles              列出默认与 profiles/ 下全部私有 Profile 的启用状态和技能数
   skill-doctor               检查技能 frontmatter 规范，以及手写技能中的 Markdown 死链与技能引用
                              支持传参: --include-synced（同步技能也查链接）、--strict（有警告也失败）
@@ -187,6 +219,7 @@ def main() -> int:
         "list-skills": cmd_list,
         "search-skills": cmd_search,
         "show-skill": cmd_show,
+        "overview": cmd_overview,
         "list-profiles": cmd_list_profiles,
         "skill-doctor": cmd_doctor,
         "sync-skills": cmd_sync,
