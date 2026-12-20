@@ -122,7 +122,7 @@
       "skill": "wrangler"
     },
     "fast-ships/void": {
-      "digest": "05d80af57544682a474588cd522f1a8add4cbfcc905228d36ae3459efdbd8503",
+      "digest": "7aa7e3789195fc6da504386a715b0ecfee7e6b4f8929ccd5f9171f5b6a8e69b2",
       "from": "voidzero",
       "skill": "void"
     },
@@ -276,6 +276,11 @@
       "skill": "lark-workflow-standup-report",
       "suite": "office/lark"
     },
+    "workflow/first-principles": {
+      "digest": "7d135a91289d93d00309c6c446e46089cda167ea11e0400806fe8ac4145224b8",
+      "from": "sorrycc",
+      "skill": "first-principles"
+    },
     "workflow/grilling": {
       "digest": "b97636c197d5c756bce6cf25303c078e0bab4ccdb32ccd29a65a14f814344cbb",
       "from": "mattpocock",
@@ -313,7 +318,7 @@
       "resolvedRef": "refs/heads/main"
     },
     "mattpocock": {
-      "commit": "349eb107553f051004ac8fb48323ba4e0e804193",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "ref": "main",
       "repo": "https://github.com/mattpocock/skills",
       "resolvedRef": "refs/heads/main"
@@ -325,13 +330,19 @@
       "resolvedRef": "refs/heads/main"
     },
     "pbakaus": {
-      "commit": "28f5b646621cecfd9b632d0064ca1f1bd9cb5076",
+      "commit": "ba1ff6f68a9f5ac8b0ef3275214765a0ec41a83f",
       "ref": "main",
       "repo": "https://github.com/pbakaus/impeccable",
       "resolvedRef": "refs/heads/main"
     },
+    "sorrycc": {
+      "commit": "46dcafce7ec7a8a0ba3524a4647b370661a09465",
+      "ref": "master",
+      "repo": "https://github.com/sorrycc/skills",
+      "resolvedRef": "refs/heads/master"
+    },
     "vercel-labs": {
-      "commit": "725eacb50a95c5fc43163c8e23b4bfd9c554e70a",
+      "commit": "bd5d91b1a0c56ea784a2198fb2e55b228d1c2559",
       "ref": "main",
       "repo": "https://github.com/vercel-labs/agent-browser",
       "resolvedRef": "refs/heads/main"
@@ -343,7 +354,7 @@
       "resolvedRef": "refs/heads/main"
     },
     "voidzero": {
-      "commit": "6f852d61db352f243b671709038d548e1f861999",
+      "commit": "982db8892a09ea29e386830e3a9f393ab05bba53",
       "ref": "main",
       "repo": "https://github.com/voidzero-dev/void",
       "resolvedRef": "refs/heads/main"

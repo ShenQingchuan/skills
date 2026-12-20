@@ -56,6 +56,11 @@
       "repo": "https://github.com/voidzero-dev/void",
       "ref": "main",
       "skillsDir": "packages/void/skills"
+    },
+    "sorrycc": {
+      "repo": "https://github.com/sorrycc/skills",
+      "ref": "master",
+      "skillsDir": "skills"
     }
   },
   "categories": {
@@ -209,6 +214,11 @@
       "skill": "void",
       "from": "voidzero",
       "to": "fast-ships/void"
+    },
+    {
+      "skill": "first-principles",
+      "from": "sorrycc",
+      "to": "workflow/first-principles"
     }
   ]
 }
