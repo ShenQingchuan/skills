@@ -105,52 +105,125 @@ mkdir -p "$RUNTIME_DIR/node_modules"
 mkdir -p "$RUNTIME_DIR/.npm-cache"
 
 # ==============================================================================
-# 3. 注入 Node.js LTS 绿色运行时
+# 3. 并发下载缺失的独立运行时（Node.js / uv / Bun / ripgrep）
 # ==============================================================================
 NODE_DIR="$RUNTIME_DIR/node"
-if [ ! -x "$NODE_DIR/bin/node" ]; then
+UV_DIR="$RUNTIME_DIR/uv"
+BUN_DIR="$RUNTIME_DIR/bun"
+RG_DIR="$RUNTIME_DIR/ripgrep"
+
+install_node() {
     echo "📦 [1/5] 正在下载 Node.js 最新官方 LTS 绿色运行时..."
-    NODE_VER=$( (curl -fsSL https://nodejs.org/dist/index.tab 2>/dev/null || true) | awk -F'\t' 'NR>1 && $10 != "-" && $10 != "" {print $1; exit}' )
-    if [ -z "$NODE_VER" ]; then NODE_VER="v22.14.0"; fi
-    echo "    -> 选定 LTS 版本: $NODE_VER"
+    local node_ver
+    node_ver=$( (curl -fsSL https://nodejs.org/dist/index.tab 2>/dev/null || true) | awk -F'\t' 'NR>1 && $10 != "-" && $10 != "" {print $1; exit}' )
+    if [ -z "$node_ver" ]; then node_ver="v22.14.0"; fi
+    echo "    -> 选定 LTS 版本: $node_ver"
 
-    NODE_TAR="node-${NODE_VER}-${PLATFORM}-${NODE_ARCH}.tar.gz"
-    NODE_URL="https://nodejs.org/dist/${NODE_VER}/${NODE_TAR}"
-    TMP_NODE="/tmp/${NODE_TAR}"
+    local node_tar="node-${node_ver}-${PLATFORM}-${NODE_ARCH}.tar.gz"
+    local node_url="https://nodejs.org/dist/${node_ver}/${node_tar}"
+    local tmp_dir
+    tmp_dir="$(mktemp -d)"
+    trap 'rm -rf "$tmp_dir"' RETURN
 
-    curl -fsSL "$NODE_URL" -o "$TMP_NODE"
+    curl -fsSL "$node_url" -o "$tmp_dir/$node_tar"
     rm -rf "$NODE_DIR"
     mkdir -p "$NODE_DIR"
-    tar -xzf "$TMP_NODE" -C "$NODE_DIR" --strip-components=1
-    rm -f "$TMP_NODE"
-    echo "    ✓ Node.js ($NODE_VER) 部署完成"
+    tar -xzf "$tmp_dir/$node_tar" -C "$NODE_DIR" --strip-components=1
+    echo "    ✓ Node.js ($node_ver) 部署完成"
+}
+
+install_uv() {
+    echo "📦 [2/5] 正在下载 uv (现代 Python 包与运行时管理器)..."
+    local uv_tar="uv-${UV_ARCH}-${UV_OS}.tar.gz"
+    local uv_url="https://github.com/astral-sh/uv/releases/latest/download/${uv_tar}"
+    local tmp_dir
+    tmp_dir="$(mktemp -d)"
+    trap 'rm -rf "$tmp_dir"' RETURN
+
+    curl -fsSL "$uv_url" -o "$tmp_dir/$uv_tar"
+    rm -rf "$UV_DIR"
+    mkdir -p "$UV_DIR"
+    tar -xzf "$tmp_dir/$uv_tar" -C "$UV_DIR" --strip-components=1
+    chmod +x "$UV_DIR/uv" "$UV_DIR/uvx"
+    echo "    ✓ uv 部署完成"
+}
+
+install_bun() {
+    echo "📦 [4/5] 正在下载 Bun (单文件 JS/TS 引擎)..."
+    local bun_zip="bun-${PLATFORM}-${BUN_ARCH}.zip"
+    local bun_url="https://github.com/oven-sh/bun/releases/latest/download/${bun_zip}"
+    local tmp_dir
+    tmp_dir="$(mktemp -d)"
+    trap 'rm -rf "$tmp_dir"' RETURN
+
+    curl -fsSL "$bun_url" -o "$tmp_dir/$bun_zip"
+    rm -rf "$BUN_DIR"
+    mkdir -p "$BUN_DIR"
+    unzip -q -o "$tmp_dir/$bun_zip" -d "$tmp_dir/extracted"
+    mv "$tmp_dir/extracted/bun-${PLATFORM}-${BUN_ARCH}/bun" "$BUN_DIR/bun"
+    chmod +x "$BUN_DIR/bun"
+    echo "    ✓ Bun 部署完成"
+}
+
+install_rg() {
+    echo "📦 [5/5] 正在下载 ripgrep (高速代码搜索工具)..."
+    local rg_ver="14.1.1"
+    local rg_tar="ripgrep-${rg_ver}-${RG_ARCH}-${RG_OS}.tar.gz"
+    local rg_url="https://github.com/BurntSushi/ripgrep/releases/download/${rg_ver}/${rg_tar}"
+    local tmp_dir
+    tmp_dir="$(mktemp -d)"
+    trap 'rm -rf "$tmp_dir"' RETURN
+
+    curl -fsSL "$rg_url" -o "$tmp_dir/$rg_tar"
+    rm -rf "$RG_DIR"
+    mkdir -p "$RG_DIR"
+    tar -xzf "$tmp_dir/$rg_tar" -C "$RG_DIR" --strip-components=1
+    chmod +x "$RG_DIR/rg"
+    echo "    ✓ ripgrep (rg) 部署完成"
+}
+
+DOWNLOAD_PIDS=()
+if [ ! -x "$NODE_DIR/bin/node" ]; then
+    install_node &
+    DOWNLOAD_PIDS+=($!)
 else
     echo "    ✓ Node.js 已就绪"
 fi
 
-# ==============================================================================
-# 4. 注入 uv (Python 生态管理引擎)
-# ==============================================================================
-UV_DIR="$RUNTIME_DIR/uv"
 if [ ! -x "$UV_DIR/uv" ]; then
-    echo "📦 [2/5] 正在下载 uv (现代 Python 包与运行时管理器)..."
-    UV_TAR="uv-${UV_ARCH}-${UV_OS}.tar.gz"
-    UV_URL="https://github.com/astral-sh/uv/releases/latest/download/${UV_TAR}"
-    TMP_UV="/tmp/${UV_TAR}"
-
-    curl -fsSL "$UV_URL" -o "$TMP_UV"
-    rm -rf "$UV_DIR"
-    mkdir -p "$UV_DIR"
-    tar -xzf "$TMP_UV" -C "$UV_DIR" --strip-components=1
-    chmod +x "$UV_DIR/uv" "$UV_DIR/uvx"
-    rm -f "$TMP_UV"
-    echo "    ✓ uv 部署完成"
+    install_uv &
+    DOWNLOAD_PIDS+=($!)
 else
     echo "    ✓ uv 已就绪"
 fi
 
+if [ ! -x "$BUN_DIR/bun" ]; then
+    install_bun &
+    DOWNLOAD_PIDS+=($!)
+else
+    echo "    ✓ Bun 已就绪"
+fi
+
+if [ ! -x "$RG_DIR/rg" ]; then
+    install_rg &
+    DOWNLOAD_PIDS+=($!)
+else
+    echo "    ✓ ripgrep 已就绪"
+fi
+
+DOWNLOAD_FAILED=0
+for pid in "${DOWNLOAD_PIDS[@]}"; do
+    if ! wait "$pid"; then
+        DOWNLOAD_FAILED=1
+    fi
+done
+if [ "$DOWNLOAD_FAILED" -ne 0 ]; then
+    echo "❌ 部分运行时下载失败，请检查网络后重试。" >&2
+    exit 1
+fi
+
 # ==============================================================================
-# 5. 注入 Python 3.12 独立绿色运行时
+# 4. 注入 Python 3.12 独立绿色运行时（依赖 uv 就绪）
 # ==============================================================================
 echo "📦 [3/5] 正在确认独立 Python 3 运行时..."
 PYTHON_EXEC=$("$UV_DIR/uv" python find 3.12 2>/dev/null || true)
@@ -160,50 +233,6 @@ if [ -z "$PYTHON_EXEC" ] || [ ! -x "$PYTHON_EXEC" ]; then
     PYTHON_EXEC=$("$UV_DIR/uv" python find 3.12)
 fi
 echo "    ✓ Python 环境就绪: $PYTHON_EXEC"
-
-# ==============================================================================
-# 6. 注入 Bun (极速单文件 JS/TS 引擎)
-# ==============================================================================
-BUN_DIR="$RUNTIME_DIR/bun"
-if [ ! -x "$BUN_DIR/bun" ]; then
-    echo "📦 [4/5] 正在下载 Bun (单文件 JS/TS 引擎)..."
-    BUN_ZIP="bun-${PLATFORM}-${BUN_ARCH}.zip"
-    BUN_URL="https://github.com/oven-sh/bun/releases/latest/download/${BUN_ZIP}"
-    TMP_BUN="/tmp/${BUN_ZIP}"
-
-    curl -fsSL "$BUN_URL" -o "$TMP_BUN"
-    rm -rf "$BUN_DIR"
-    mkdir -p "$BUN_DIR"
-    unzip -q -o "$TMP_BUN" -d /tmp/bun_extracted
-    mv /tmp/bun_extracted/bun-${PLATFORM}-${BUN_ARCH}/bun "$BUN_DIR/bun"
-    chmod +x "$BUN_DIR/bun"
-    rm -rf "$TMP_BUN" /tmp/bun_extracted
-    echo "    ✓ Bun 部署完成"
-else
-    echo "    ✓ Bun 已就绪"
-fi
-
-# ==============================================================================
-# 7. 注入 ripgrep (单文件文本检索工具 rg)
-# ==============================================================================
-RG_DIR="$RUNTIME_DIR/ripgrep"
-if [ ! -x "$RG_DIR/rg" ]; then
-    echo "📦 [5/5] 正在下载 ripgrep (高速代码搜索工具)..."
-    RG_VER="14.1.1"
-    RG_TAR="ripgrep-${RG_VER}-${RG_ARCH}-${RG_OS}.tar.gz"
-    RG_URL="https://github.com/BurntSushi/ripgrep/releases/download/${RG_VER}/${RG_TAR}"
-    TMP_RG="/tmp/${RG_TAR}"
-
-    curl -fsSL "$RG_URL" -o "$TMP_RG"
-    rm -rf "$RG_DIR"
-    mkdir -p "$RG_DIR"
-    tar -xzf "$TMP_RG" -C "$RG_DIR" --strip-components=1
-    chmod +x "$RG_DIR/rg"
-    rm -f "$TMP_RG"
-    echo "    ✓ ripgrep (rg) 部署完成"
-else
-    echo "    ✓ ripgrep 已就绪"
-fi
 
 # ==============================================================================
 # 8. 组装本套件沙盒内部垫片 (置于 .runtime/bin)
