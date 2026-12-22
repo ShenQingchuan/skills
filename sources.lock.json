@@ -181,7 +181,7 @@
       "suite": "office/lark"
     },
     "office/lark/lark-im": {
-      "digest": "91e82d9f4a82c67524f98a65ce0677954dd5f4d91b49f88eb01e9c9724c6d2a6",
+      "digest": "d6e34184799886b6f602e7bf2635d96935bdeb1a107015b32f8ab493a5763469",
       "from": "larksuite",
       "skill": "lark-im",
       "suite": "office/lark"
@@ -312,7 +312,7 @@
       "resolvedRef": "refs/heads/main"
     },
     "larksuite": {
-      "commit": "ed1250820a5838b150a94488a8ecde50a0bdf009",
+      "commit": "7f640c3ba298099fe0234e110da1b8eab00b5d79",
       "ref": "main",
       "repo": "https://github.com/larksuite/cli",
       "resolvedRef": "refs/heads/main"
@@ -330,7 +330,7 @@
       "resolvedRef": "refs/heads/main"
     },
     "pbakaus": {
-      "commit": "cd6468b3fa292d0c1625ebf275e0221d14858b77",
+      "commit": "c65dbb6b6fa75df118629698b53190564d2e7843",
       "ref": "main",
       "repo": "https://github.com/pbakaus/impeccable",
       "resolvedRef": "refs/heads/main"
@@ -342,7 +342,7 @@
       "resolvedRef": "refs/heads/master"
     },
     "vercel-labs": {
-      "commit": "04a1760c08d130cb8d2da1073d1f9cb5a7b6503d",
+      "commit": "4afc37cda839e2b6c6811c8967cfea98e8193492",
       "ref": "main",
       "repo": "https://github.com/vercel-labs/agent-browser",
       "resolvedRef": "refs/heads/main"
@@ -354,7 +354,7 @@
       "resolvedRef": "refs/heads/main"
     },
     "voidzero": {
-      "commit": "0c44aee20b4f56c9586c467a32d0fe6cc6e7bba6",
+      "commit": "5c22df77e7a4965e4e0f8c71d8e43647d78a852c",
       "ref": "main",
       "repo": "https://github.com/voidzero-dev/void",
       "resolvedRef": "refs/heads/main"
