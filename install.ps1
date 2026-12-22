@@ -110,6 +110,12 @@ if ($LASTEXITCODE -ne 0) {
     Write-Host "⚠️  系统上下文未能合成，可稍后手动执行: boss build-system-prompt" -ForegroundColor Yellow
 }
 
+# 为本机已安装的 Claude Code / Antigravity 注入 SessionStart 钩子
+& $CmdWrapper install-hooks
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "⚠️  客户端 SessionStart 钩子未能注入，可稍后手动执行: boss install-hooks" -ForegroundColor Yellow
+}
+
 # 3. 自动检测并写入用户环境变量 PATH，兼容已有条目的大小写和末尾斜杠差异
 $UserPath = [Environment]::GetEnvironmentVariable("Path", "User")
 $NormalizedUserBinDir = $UserBinDir.TrimEnd('\')

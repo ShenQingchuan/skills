@@ -266,7 +266,7 @@ def render(skills: list[SkillEntry], issues: list[Issue], include_synced: bool) 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="boss skill-doctor",
+        prog="boss doctor --skill",
         description="检查技能 frontmatter 是否合规，以及手写技能中的 Markdown 死链与技能引用。",
     )
     parser.add_argument("--include-synced", action="store_true", help="同步来的技能也做链接检查")

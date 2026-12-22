@@ -113,6 +113,11 @@ if ! "$TARGET_CMD" build-system-prompt; then
     echo "⚠️  系统上下文未能合成，可稍后手动执行: boss build-system-prompt" >&2
 fi
 
+# 为本机已安装的 Claude Code / Antigravity 注入 SessionStart 钩子
+if ! "$TARGET_CMD" install-hooks; then
+    echo "⚠️  客户端 SessionStart 钩子未能注入，可稍后手动执行: boss install-hooks" >&2
+fi
+
 # 4. 自动检测并配置 Shell 环境变量（免除手动编辑 ~/.zshrc / ~/.bashrc）
 DETECTED_RC=""
 SHELL_NAME="${SHELL##*/}"

@@ -21,7 +21,8 @@ _boss_completion() {
         'show-skill:按技能名定位入口'
         'overview:查看全部 Profile、激活状态与技能分类纵览'
         'list-profiles:查看全部 Profile 及启用状态'
-        'skill-doctor:检查技能规范与死链'
+        'doctor:综合自检（泄露/钩子/技能规范）'
+        'install-hooks:为 AI 客户端注入 SessionStart 钩子'
         'upgrade:升级 boss 框架（拉取本仓库更新）'
         'link-claude-skills:把 ~/.claude/skills 指向本仓库'
         'sync-skills:同步第三方技能'
@@ -79,8 +80,25 @@ _boss_completion() {
       options=('--limit:最多显示几条结果' '-h:查看帮助' '--help:查看帮助')
       _describe 'command option' options
       ;;
-    skill-doctor)
-      options=('--include-synced:同步技能也检查链接' '--strict:有警告也失败' '-h:查看帮助' '--help:查看帮助')
+    doctor)
+      options=(
+        '-s:检查技能规范与死链'
+        '--skill:检查技能规范与死链'
+        '--all:同时执行环境自检与技能检查'
+        '--include-synced:同步技能也检查链接'
+        '--strict:有警告也失败'
+        '-h:查看帮助'
+        '--help:查看帮助'
+      )
+      _describe 'command option' options
+      ;;
+    install-hooks)
+      if [[ "$prev" == "--client" ]]; then
+        options=('all:全部已安装客户端' 'claude:Claude Code' 'antigravity:Antigravity')
+        _describe 'client' options
+        return
+      fi
+      options=('--client:指定目标客户端' '--check:仅检查钩子状态' '-h:查看帮助' '--help:查看帮助')
       _describe 'command option' options
       ;;
     link-claude-skills)

@@ -106,8 +106,13 @@ def cmd_list_profiles(args: list[str]) -> int:
 
 
 def cmd_doctor(args: list[str]) -> int:
-    """检查技能规范与手写技能中的死链。"""
-    return run_python_script(BIN_DIR / "skill_doctor.py", args)
+    """综合自检：默认检查平铺技能泄露与客户端钩子，-s/--skill 检查技能规范与死链。"""
+    return run_python_script(BIN_DIR / "doctor.py", args)
+
+
+def cmd_install_hooks(args: list[str]) -> int:
+    """为本机已安装的 Claude Code / Antigravity 注入 SessionStart 钩子。"""
+    return run_python_script(BIN_DIR / "client_hooks.py", args)
 
 
 def cmd_sync(args: list[str]) -> int:
@@ -178,8 +183,10 @@ boss - 个人 Agent 技能治理框架 CLI
   overview [Profile名]       查看全部 Profile、激活状态及下属技能分类纵览（默认简略输出）
                              支持传参: --tree（展开技能树）、--json、-i/--interactive（交互式浏览）
   list-profiles              列出默认与 profiles/ 下全部私有 Profile 的启用状态和技能数
-  skill-doctor               检查技能 frontmatter 规范，以及手写技能中的 Markdown 死链与技能引用
-                             支持传参: --include-synced（同步技能也查链接）、--strict（有警告也失败）
+  doctor                     综合自检：默认检查平铺技能泄露与客户端 SessionStart 钩子
+                             支持传参: -s/--skill（技能规范与死链检查）、--all（全部检查）、--include-synced、--strict
+  install-hooks              为本机已安装的 Claude Code / Antigravity 注入 SessionStart 钩子
+                             支持传参: --client <all|claude|antigravity>、--check（只检查不写入）
   sync-skills                同步默认 Profile 及 config.json 中启用的私有 Profile
                              支持传参: --check（仅检查是否有更新）
   upgrade                    拉取本仓库 Git 更新，并按变更自动重新安装或同步技能
@@ -221,7 +228,8 @@ def main() -> int:
         "show-skill": cmd_show,
         "overview": cmd_overview,
         "list-profiles": cmd_list_profiles,
-        "skill-doctor": cmd_doctor,
+        "doctor": cmd_doctor,
+        "install-hooks": cmd_install_hooks,
         "sync-skills": cmd_sync,
         "upgrade": cmd_upgrade,
         "setup-runtime": cmd_setup_runtime,
