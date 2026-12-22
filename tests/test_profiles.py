@@ -22,7 +22,7 @@ if str(BIN_DIR) not in sys.path:
 from skill_boss_profiles import Profile, load_profiles
 from sync_skills import sync_profile
 
-LIST_SCRIPT = REPO_ROOT / "skills-router" / "scripts" / "list_skills.py"
+LIST_SCRIPT = REPO_ROOT / "boss" / "scripts" / "list_skills.py"
 SPEC = importlib.util.spec_from_file_location("list_skills", LIST_SCRIPT)
 list_skills = importlib.util.module_from_spec(SPEC)
 assert SPEC.loader is not None
@@ -419,6 +419,75 @@ class ListSkillsCliTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("usage: boss list-skills", result.stdout)
             self.assertNotIn("指定分类不存在", result.stderr)
+
+    def test_root_overview_lists_private_categories_directly_and_groups_duplicates(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            default = Profile("default", root)
+            write_skill(default.synced_dir / "dev" / "ui", "ui")
+            write_skill(default.synced_dir / "artwork" / "a1", "a1")
+
+            private = Profile("private", root / "profiles" / "private")
+            write_skill(private.synced_dir / "artideck" / "route", "route")
+            write_skill(private.synced_dir / "artwork" / "a2", "a2")
+
+            buf = io.StringIO()
+            with patch.object(list_skills, "load_profiles", return_value=[default, private]):
+                with contextlib.redirect_stdout(buf):
+                    code = list_skills.main([])
+
+            output = buf.getvalue()
+            self.assertEqual(code, 0)
+            self.assertIn("📂 artideck/（1 个技能）", output)
+            self.assertIn("📂 dev/（1 个技能）", output)
+            self.assertIn("📂 artwork/（1 个技能）[default]", output)
+            self.assertIn("📂 artwork/（1 个技能）[private]", output)
+            self.assertNotIn("📂 private/", output)
+
+    def test_select_category_without_profile_prefix_and_groups_duplicates(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            default = Profile("default", root)
+            write_skill(default.synced_dir / "artwork" / "a1", "a1")
+
+            private = Profile("private", root / "profiles" / "private")
+            write_skill(private.synced_dir / "artideck" / "route", "route")
+            write_skill(private.synced_dir / "artwork" / "a2", "a2")
+
+            with patch.object(list_skills, "load_profiles", return_value=[default, private]):
+                buf_single = io.StringIO()
+                with contextlib.redirect_stdout(buf_single):
+                    code_single = list_skills.main(["artideck"])
+                self.assertEqual(code_single, 0)
+                self.assertIn("🎯 route", buf_single.getvalue())
+
+                buf_prefixed = io.StringIO()
+                with contextlib.redirect_stdout(buf_prefixed):
+                    code_prefixed = list_skills.main(["private/artideck"])
+                self.assertEqual(code_prefixed, 0)
+                self.assertIn("🎯 route", buf_prefixed.getvalue())
+
+                buf_dup = io.StringIO()
+                with contextlib.redirect_stdout(buf_dup):
+                    code_dup = list_skills.main(["artwork"])
+                dup_output = buf_dup.getvalue()
+                self.assertEqual(code_dup, 0)
+                self.assertIn("[default]", dup_output)
+                self.assertIn("[private]", dup_output)
+                self.assertIn("🎯 a1", dup_output)
+                self.assertIn("🎯 a2", dup_output)
+
+    def test_completions_include_unprefixed_private_categories(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            default = Profile("default", root)
+            write_skill(default.synced_dir / "artwork" / "a1", "a1")
+            private = Profile("private", root / "profiles" / "private")
+            write_skill(private.synced_dir / "artideck" / "route", "route")
+
+            completions = list_skills.skill_directory_completions([default, private], "art")
+            self.assertIn("artideck/", completions)
+            self.assertIn("artwork/", completions)
 
 if __name__ == "__main__":
     unittest.main()

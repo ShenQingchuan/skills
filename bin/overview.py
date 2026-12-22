@@ -21,7 +21,7 @@ from typing import Any
 
 BIN_DIR = Path(__file__).resolve().parent
 ROOT_DIR = BIN_DIR.parent
-ROUTER_SCRIPTS_DIR = ROOT_DIR / "skills-router" / "scripts"
+ROUTER_SCRIPTS_DIR = ROOT_DIR / "boss" / "scripts"
 for _directory in (BIN_DIR, ROUTER_SCRIPTS_DIR):
     if str(_directory) not in sys.path:
         sys.path.insert(0, str(_directory))

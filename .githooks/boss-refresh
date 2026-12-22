@@ -13,7 +13,7 @@ root="$(git rev-parse --show-toplevel)" || exit 0
 changed="$(git diff --name-only "$old" "$new" 2>/dev/null)" || exit 0
 [ -n "$changed" ] || exit 0
 
-if printf '%s\n' "$changed" | grep -qE '^(install\.(sh|ps1|cmd)|bin/|completions/|skills-router/|config\.example\.json|\.githooks/)'; then
+if printf '%s\n' "$changed" | grep -qE '^(install\.(sh|ps1|cmd)|bin/|completions/|boss/|config\.example\.json|\.githooks/)'; then
     action="install"
 elif printf '%s\n' "$changed" | grep -qE '^sources(\.lock)?\.json$'; then
     action="sync"

@@ -1,4 +1,4 @@
-# ==============================================================================
+﻿# ==============================================================================
 # boss 一键无感安装脚本 (Windows PowerShell)
 #
 # 特性：
@@ -96,7 +96,7 @@ if (Test-Path $LegacyCmdWrapper) {
 
 Write-Host "✓ 已生成 Windows 执行代理: $CmdWrapper" -ForegroundColor Green
 
-# 让 Claude Code 通过 ~/.claude/skills 发现 skills-router；已有内容时先询问
+# 让 Claude Code 通过 ~/.claude/skills 发现 boss；已有内容时先询问
 $LinkArgs = @()
 if ($ReplaceClaudeSkills) { $LinkArgs += "--replace-claude-skills" }
 & $CmdWrapper link-claude-skills @LinkArgs

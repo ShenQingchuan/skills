@@ -170,6 +170,21 @@ def scan_storage(storage_dir: Path, logical_prefix: Path) -> dict:
     return tree
 
 
+def collect_profile_trees(profiles: list[Profile]) -> list[tuple[Profile, dict]]:
+    """按 Profile 分别构建逻辑技能树（不含 Profile 顶层命名空间，并贴好分类说明）。"""
+    result: list[tuple[Profile, dict]] = []
+    for profile in profiles:
+        profile_tree: dict = {}
+        merge_trees(profile_tree, scan_storage(profile.registry_dir, Path()))
+        merge_trees(profile_tree, scan_storage(profile.synced_dir, Path()))
+        if not profile_tree:
+            continue
+        descriptions = load_category_descriptions([Profile("default", profile.root_dir)])
+        stamp_category_descriptions(profile_tree, descriptions)
+        result.append((profile, profile_tree))
+    return result
+
+
 def collect_tree(profiles: list[Profile]) -> dict:
     """手写与下载存储分离，逻辑分类合并；私有 Profile 使用顶层命名空间。"""
     tree: dict = {}
@@ -197,25 +212,65 @@ def collect_tree(profiles: list[Profile]) -> dict:
     return tree
 
 
-def select_category(tree: dict, raw_path: str) -> tuple[dict, Path]:
+def normalize_category_path(raw_path: str) -> list[str]:
     normalized_input = raw_path.strip().replace("\\", "/")
     normalized = normalized_input.strip("/")
     if not normalized:
         if normalized_input.startswith("/"):
             raise ValueError(f"无效的技能分类路径：{raw_path}")
-        return tree, Path()
+        return []
 
     parts = normalized.split("/")
     if normalized_input.startswith("/") or any(part in {"", ".", ".."} for part in parts):
         raise ValueError(f"无效的技能分类路径：{raw_path}")
+    return parts
 
+
+def lookup_category(tree: dict, parts: list[str]) -> dict | None:
     current = tree
     for part in parts:
         node = current.get(part)
         if not node or node["is_skill"]:
-            raise ValueError(f"指定分类不存在：{normalized}")
+            return None
         current = node["children"]
+    return current
+
+
+def select_category(tree: dict, raw_path: str) -> tuple[dict, Path]:
+    parts = normalize_category_path(raw_path)
+    if not parts:
+        return tree, Path()
+
+    current = lookup_category(tree, parts)
+    if current is None:
+        raise ValueError(f"指定分类不存在：{'/'.join(parts)}")
     return current, Path(*parts)
+
+
+def select_profile_categories(
+    profile_trees: list[tuple[Profile, dict]], raw_path: str
+) -> tuple[list[tuple[str, dict]], Path]:
+    """按路径在各 Profile 中查找分类；支持不带 Profile 前缀，同名时返回多组。"""
+    parts = normalize_category_path(raw_path)
+    if not parts:
+        return [(profile.name, tree) for profile, tree in profile_trees], Path()
+
+    # 兼容显式带私有 Profile 前缀的路径（如 private/artideck 或 private）
+    for profile, tree in profile_trees:
+        if profile.name != "default" and parts[0] == profile.name:
+            sub = lookup_category(tree, parts[1:])
+            if sub is not None:
+                return [(profile.name, sub)], Path(*parts)
+
+    matches: list[tuple[str, dict]] = []
+    for profile, tree in profile_trees:
+        sub = lookup_category(tree, parts)
+        if sub is not None:
+            matches.append((profile.name, sub))
+
+    if not matches:
+        raise ValueError(f"指定分类不存在：{'/'.join(parts)}")
+    return matches, Path(*parts)
 
 
 def count_skills(node_dict: dict) -> int:
@@ -281,16 +336,60 @@ def render_tree(node_dict: dict, prefix: str = "") -> list[str]:
     return lines
 
 
+def render_profiles_overview(
+    profile_trees: list[tuple[Profile, dict]], prefix: str = ""
+) -> list[str]:
+    """根视图直接列出所有已启用 Profile 的第一层条目；同名条目并列展示并标注 Profile。"""
+    entries: list[tuple[str, int, str, dict]] = []
+    name_counts: dict[str, int] = {}
+    for order, (profile, tree) in enumerate(profile_trees):
+        for key, node in tree.items():
+            entries.append((key, order, profile.name, node))
+            name_counts[key] = name_counts.get(key, 0) + 1
+
+    entries.sort(key=lambda item: (item[0], item[1]))
+    lines = []
+    for index, (key, _, profile_name, node) in enumerate(entries):
+        connector = "└── " if index == len(entries) - 1 else "├── "
+        tag = f"[{profile_name}]" if name_counts[key] > 1 else ""
+        if node["is_skill"]:
+            meta = node["meta"]
+            skill_file = node["path"] / "SKILL.md"
+            line = f"{prefix}{connector}🎯 {meta['name']}{tag} - {shorten(meta['desc'])}"
+            lines.append(f"{line} (入口: {skill_file})")
+            continue
+
+        children = node["children"]
+        count = count_skills(children)
+        label = f"{prefix}{connector}📂 {key}/"
+        label += "（空）" if not children else f"（{count} 个技能）"
+        label += tag
+        desc = node.get("desc")
+        if desc:
+            label += f" - {shorten(desc)}"
+        lines.append(label)
+    return lines
+
+
 def skill_directory_completions(profiles: list[Profile], prefix: str) -> list[str]:
-    """为 Shell 补全提供与技能树一致的合并分类目录。"""
+    """为 Shell 补全提供与技能树一致的合并分类目录（含无前缀私有分类）。"""
     parent, name_prefix = prefix.rsplit("/", 1) if "/" in prefix else ("", prefix)
-    tree, _ = select_category(collect_tree(profiles), parent)
+    profile_trees = collect_profile_trees(profiles)
+    try:
+        matches, _ = select_profile_categories(profile_trees, parent)
+    except ValueError:
+        return []
     parent_prefix = f"{parent}/" if parent else ""
-    return [
-        f"{parent_prefix}{key}/"
-        for key in sorted(tree)
-        if not tree[key]["is_skill"] and key.startswith(name_prefix)
-    ]
+    keys: set[str] = set()
+    for _, tree in matches:
+        for key, node in tree.items():
+            if not node["is_skill"] and key.startswith(name_prefix):
+                keys.add(key)
+    if not parent:
+        for profile, _ in profile_trees:
+            if profile.name != "default" and profile.name.startswith(name_prefix):
+                keys.add(profile.name)
+    return [f"{parent_prefix}{key}/" for key in sorted(keys)]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -308,33 +407,47 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         profiles = load_profiles(REPO_ROOT)
-        tree = collect_tree(profiles)
+        profile_trees = collect_profile_trees(profiles)
         arg_path = args.path.strip()
-        tree, selected_path = select_category(tree, arg_path)
+        matches, selected_path = select_profile_categories(profile_trees, arg_path)
     except ValueError as exc:
         print(f"❌ {exc}", file=sys.stderr)
         return 1
 
     if selected_path.parts:
-        print(f"📦 skills-router [子目录视图: {selected_path}]")
-    else:
-        active_names = [profile.name for profile in profiles if profile.name != "default"]
-        active_text = f"；已启用 Profile: {', '.join(active_names)}" if active_names else ""
-        print(f"📦 skills-router（共 {count_skills(tree)} 个技能{active_text}）")
+        if len(matches) == 1:
+            print(f"📦 boss [子目录视图: {selected_path}]")
+            _, tree = matches[0]
+            if not tree:
+                print("  └── （当前未安装任何技能）")
+                return 0
+            for line in render_tree(tree, prefix="  "):
+                print(line)
+            return 0
 
-    if not tree:
+        print(f"📦 boss [子目录视图: {selected_path}]（匹配 {len(matches)} 个 Profile）")
+        for profile_name, tree in matches:
+            print()
+            print(f"[{profile_name}] {selected_path}/")
+            if not tree:
+                print("  └── （当前未安装任何技能）")
+            else:
+                for line in render_tree(tree, prefix="  "):
+                    print(line)
+        return 0
+
+    total = sum(count_skills(tree) for _, tree in profile_trees)
+    active_names = [profile.name for profile in profiles if profile.name != "default"]
+    active_text = f"；已启用 Profile: {', '.join(active_names)}" if active_names else ""
+    print(f"📦 boss（共 {total} 个技能{active_text}）")
+
+    if not profile_trees:
         print("  └── （当前未安装任何技能）")
         return 0
 
-    lines = (
-        render_tree(tree, prefix="  ")
-        if selected_path.parts
-        else render_overview(tree, prefix="  ")
-    )
-    for line in lines:
+    for line in render_profiles_overview(profile_trees, prefix="  "):
         print(line)
-    if not selected_path.parts:
-        print('搜索：boss search-skills "<关键词>"；展开分类：boss list-skills <路径>')
+    print('搜索：boss search-skills "<关键词>"；展开分类：boss list-skills <路径>')
     return 0
 
 

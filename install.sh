@@ -50,7 +50,7 @@ chmod +x "$REPO_ROOT/bin/boss" 2>/dev/null || true
 chmod +x "$REPO_ROOT/install.sh" 2>/dev/null || true
 chmod +x "$REPO_ROOT/bin/setup-runtime.sh" 2>/dev/null || true
 chmod +x "$REPO_ROOT/bin/sync_skills.py" 2>/dev/null || true
-chmod +x "$REPO_ROOT/skills-router/scripts/list_skills.py" 2>/dev/null || true
+chmod +x "$REPO_ROOT/boss/scripts/list_skills.py" 2>/dev/null || true
 chmod +x "$REPO_ROOT"/.githooks/* 2>/dev/null || true
 
 # 启用仓库自带的 Git 钩子：git pull 后按变更自动重新安装或同步技能。
@@ -102,7 +102,7 @@ rm -f "$TARGET_DIR/skill-boss"
 
 echo "✓ 已成功部署可执行命令: $TARGET_CMD"
 
-# 让 Claude Code 通过 ~/.claude/skills 发现 skills-router；已有内容时先询问
+# 让 Claude Code 通过 ~/.claude/skills 发现 boss；已有内容时先询问
 # 放在耗时的运行时准备之前，避免安装末尾才弹出询问
 if ! "$TARGET_CMD" link-claude-skills $LINK_ARGS; then
     echo "⚠️  Claude Code 技能目录未能设置，可稍后手动执行: boss link-claude-skills" >&2

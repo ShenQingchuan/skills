@@ -21,7 +21,7 @@ REPO_ROOT = BIN_DIR.parent
 
 # 与 .githooks/boss-refresh 中的规则保持一致（tests/test_upgrade.py 会核对）
 INSTALL_PATTERN = re.compile(
-    r"^(install\.(sh|ps1|cmd)|bin/|completions/|skills-router/|config\.example\.json|\.githooks/)"
+    r"^(install\.(sh|ps1|cmd)|bin/|completions/|boss/|config\.example\.json|\.githooks/)"
 )
 SYNC_PATTERN = re.compile(r"^sources(\.lock)?\.json$")
 SYSTEM_PATTERN = re.compile(r"^(BOOTSTRAP|SYSTEM)\.md$")

@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """把 Claude Code 的用户技能目录 ~/.claude/skills 指向本仓库。
 
-Claude Code 只扫描该目录的第一层，因此指向仓库根目录后，它只会发现 skills-router，
+Claude Code 只扫描该目录的第一层，因此指向仓库根目录后，它只会发现 boss，
 registry/ 下的技能仍由路由器按需加载。已有内容时先征得确认，并移到备份目录而不是删除。
 """
 
@@ -93,7 +93,7 @@ def link_claude_skills(
                 f"需要替换时重新运行并加上 {REPLACE_FLAG}"
             )
         if not decision:
-            return 0, f"⏭  已保留现有的 {dest}，Claude Code 暂时看不到 skills-router"
+            return 0, f"⏭  已保留现有的 {dest}，Claude Code 暂时看不到 boss"
 
     if state == "foreign-link":
         remove_link(dest)
@@ -109,7 +109,7 @@ def link_claude_skills(
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="boss link-claude-skills",
-        description="把 ~/.claude/skills 指向本仓库，让 Claude Code 发现 skills-router。",
+        description="把 ~/.claude/skills 指向本仓库，让 Claude Code 发现 boss。",
     )
     parser.add_argument(
         REPLACE_FLAG,

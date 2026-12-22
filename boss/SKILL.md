@@ -1,9 +1,9 @@
 ---
-name: skills-router
+name: boss
 description: 技能路由器，当需要调用技能时先用此技能查找。
 ---
 
-# Skills Router
+# Boss
 
 当需要调用技能时：
 

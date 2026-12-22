@@ -10,7 +10,7 @@ from pathlib import Path
 
 BIN_DIR = Path(__file__).resolve().parent
 ROOT_DIR = BIN_DIR.parent
-ROUTER_SCRIPTS_DIR = ROOT_DIR / "skills-router" / "scripts"
+ROUTER_SCRIPTS_DIR = ROOT_DIR / "boss" / "scripts"
 for directory in (BIN_DIR, ROUTER_SCRIPTS_DIR):
     if str(directory) not in sys.path:
         sys.path.insert(0, str(directory))

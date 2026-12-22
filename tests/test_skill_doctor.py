@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-for directory in (REPO_ROOT / "bin", REPO_ROOT / "skills-router" / "scripts"):
+for directory in (REPO_ROOT / "bin", REPO_ROOT / "boss" / "scripts"):
     if str(directory) not in sys.path:
         sys.path.insert(0, str(directory))
 

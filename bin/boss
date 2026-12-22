@@ -22,7 +22,7 @@ from skill_boss_profiles import (
 # 定位仓库根目录与内部 bin 目录
 BIN_DIR = Path(__file__).resolve().parent
 ROOT_DIR = BIN_DIR.parent
-ROUTER_SCRIPTS_DIR = ROOT_DIR / "skills-router" / "scripts"
+ROUTER_SCRIPTS_DIR = ROOT_DIR / "boss" / "scripts"
 
 
 def run_python_script(script_path: Path, args: list[str]) -> int:
@@ -122,7 +122,7 @@ def cmd_upgrade(args: list[str]) -> int:
 
 
 def cmd_link_claude_skills(args: list[str]) -> int:
-    """把 ~/.claude/skills 指向本仓库，让 Claude Code 发现 skills-router。"""
+    """把 ~/.claude/skills 指向本仓库，让 Claude Code 发现 boss。"""
     return run_python_script(BIN_DIR / "claude_skills.py", args)
 
 
@@ -184,7 +184,7 @@ boss - 个人 Agent 技能治理框架 CLI
                              支持传参: --check（仅检查是否有更新）
   upgrade                    拉取本仓库 Git 更新，并按变更自动重新安装或同步技能
                              支持传参: --check（仅检查是否有更新，不拉取）
-  link-claude-skills         把 ~/.claude/skills 指向本仓库，让 Claude Code 发现 skills-router
+  link-claude-skills         把 ~/.claude/skills 指向本仓库，让 Claude Code 发现 boss
                              已有内容时会询问；--replace-claude-skills 跳过询问，备份后直接替换
   build-system-prompt        合成 BOOTSTRAP.md 与各 Profile 的 SYSTEM.md，链接到 config.json 的 systemTargets
                              支持传参: --replace-system-targets（已有内容时备份后直接替换）、--no-link（只合成）

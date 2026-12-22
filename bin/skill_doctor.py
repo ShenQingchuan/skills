@@ -18,7 +18,7 @@ from urllib.parse import unquote
 
 BIN_DIR = Path(__file__).resolve().parent
 REPO_ROOT = BIN_DIR.parent
-ROUTER_DIR = REPO_ROOT / "skills-router"
+ROUTER_DIR = REPO_ROOT / "boss"
 for directory in (BIN_DIR, ROUTER_DIR / "scripts"):
     if str(directory) not in sys.path:
         sys.path.insert(0, str(directory))

@@ -11,7 +11,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 BIN_DIR = REPO_ROOT / "bin"
-ROUTER_SCRIPTS_DIR = REPO_ROOT / "skills-router" / "scripts"
+ROUTER_SCRIPTS_DIR = REPO_ROOT / "boss" / "scripts"
 for directory in (BIN_DIR, ROUTER_SCRIPTS_DIR):
     if str(directory) not in sys.path:
         sys.path.insert(0, str(directory))

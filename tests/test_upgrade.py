@@ -23,7 +23,7 @@ SAMPLES = [
     (["install.sh"], "install"),
     (["bin/boss"], "install"),
     (["completions/boss.zsh"], "install"),
-    (["skills-router/SKILL.md"], "install"),
+    (["boss/SKILL.md"], "install"),
     (["config.example.json"], "install"),
     ([".githooks/boss-hook"], "install"),
     (["sources.json"], "sync"),
