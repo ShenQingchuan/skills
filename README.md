@@ -2,7 +2,7 @@
 
 <img src="./assets/logo-256.png" alt="Boss logo" width="200" />
 
-# Skills
+# Boss
 
 **让 Agent 更有条理地调度技能。**
 
@@ -109,6 +109,8 @@ sh install.sh --replace-claude-skills
 
 已安装的环境也可以单独执行 `boss link-claude-skills`。
 
+安装脚本还会自动为本机已安装的 Claude Code（`~/.claude/settings.json`）与 Antigravity（`~/.gemini/config/hooks.json`）注入 `SessionStart` 钩子，在会话开始前提供轻量路由引导并自动检测平铺技能泄露；后续也可随时执行 `boss install-hooks` 手动补装或更新。
+
 安装脚本会从 `config.example.json` 创建本机 `config.json`，并创建 `registry/.synced/` 与 `profiles/`。`config.json` 和私有 Profile 都被 Git 忽略，重复安装不会覆盖已有配置。
 
 ### Shell Tab 自动补全
@@ -147,7 +149,8 @@ sh install.sh
 | `boss show-skill <技能名>` | 按名字精确定位技能入口；技能文档中写的 `/技能名` 可直接传入 |
 | `boss overview [Profile名] [--tree \| --json \| -i]` | 默认输出全部 Profile、激活状态与分类简略纵览（便于 Agent 与命令行直接检索）；指定 `<Profile名>` 或 `--tree` 展开完整技能树、描述与来源，`--json` 输出结构化数据，传 `-i` / `--interactive` 进入只读交互式浏览 |
 | `boss list-profiles` | 列出默认 Profile 与 `profiles/` 下全部私有 Profile，显示是否启用、技能数和目录 |
-| `boss skill-doctor [--include-synced] [--strict]` | 检查全部技能的 frontmatter 规范；手写技能额外检查 Markdown 死链、锚点和 `/技能名` 引用，同步技能默认跳过链接检查且只报警告 |
+| `boss doctor [-s \| --skill] [--all] [--include-synced] [--strict]` | 综合自检：默认检查各 AI 客户端目录是否有平铺技能泄露、以及 Claude Code / Antigravity 是否已注入 `SessionStart` 钩子；传 `-s`/`--skill` 检查技能 frontmatter 与手写技能死链，`--all` 同时执行两项 |
+| `boss install-hooks [--client all\|claude\|antigravity] [--check]` | 为本机已安装的 Claude Code / Antigravity 注入 `SessionStart` 钩子（会话开始前注入轻量路由引导并自动告警泄露）；`--check` 只检查不写入 |
 | `boss upgrade [--check]` | 升级 boss 框架：拉取本仓库的 Git 更新，并按变更自动重新安装或同步技能；`--check` 只检查不拉取 |
 | `boss link-claude-skills [--replace-claude-skills]` | 把 `~/.claude/skills` 指向本仓库，让 Claude Code 发现 `boss` |
 | `boss build-system-prompt [--replace-system-targets] [--no-link]` | 按 Profile 合成全局系统上下文到 `.local/SYSTEM.md`，并链接到 `config.json` 的 `systemTargets` |
@@ -207,7 +210,10 @@ boss python -m unittest discover -s tests -v
 │   ├── boss_services.py           ← 看板与网页编辑器服务
 │   ├── overview.py                ← Profile 与技能树「纵览」（静态输出与交互式 TUI）
 │   ├── skill_boss_profiles.py     ← Profile 路径与本机配置的统一约定
-│   ├── skill_doctor.py            ← 技能规范与死链检查
+│   ├── doctor.py                  ← 综合自检（平铺技能泄露、客户端钩子、技能规范）
+│   ├── client_hooks.py            ← Claude Code / Antigravity SessionStart 钩子注入与检查
+│   ├── session_start_hook.py      ← 客户端会话开始前执行的轻量引导与泄露告警钩子
+│   ├── skill_doctor.py            ← 技能规范与死链检查（由 boss doctor -s 调用）
 │   ├── claude_skills.py           ← 让 ~/.claude/skills 指向本仓库
 │   ├── system_context.py          ← 合成全局系统上下文并链接到各工具
 │   ├── link_utils.py              ← 链接替换时共用的备份与询问工具
@@ -383,7 +389,9 @@ Git 来源支持「单品挑选」与「整套镜像」两种引入方式：
 | 调整 Profile 与技能纵览 | `bin/overview.py` |
 | 调整技能搜索与排序 | `boss/scripts/search_skills.py` |
 | 给分类目录写概览与搜索说明 | 对应 Profile 的 `sources.json` 里的 `categories` |
-| 新增或修改原创技能后自查 | 跑 `boss skill-doctor` |
+| 环境自检（平铺泄露与钩子状态） | 跑 `boss doctor` |
+| 为客户端注入 SessionStart 钩子 | 跑 `boss install-hooks` |
+| 新增或修改原创技能后自查 | 跑 `boss doctor -s`（或 `boss doctor --skill`） |
 | 调整同步分派或 Git 下载 | `bin/sync_skills.py` |
 | 部署绿色运行时沙盒 | 跑 `boss setup-runtime` |
 | 启动项目任务看板 | 跑 `boss kanban [项目路径]` |
