@@ -715,13 +715,14 @@ def _select_profiles(
 def _skill_origin_tag(node: TreeNode) -> str:
     if node.origin == "synced":
         return f"[同步:{node.source_from}]" if node.source_from else "[同步]"
-    return "[手写]"
+    return ""
 
 
 def _render_skill_line(node: TreeNode, prefix: str, connector: str) -> str:
     tag = _skill_origin_tag(node)
+    tag_part = f" {tag}" if tag else ""
     desc = shorten(node.desc or "（无描述）")
-    return f"{prefix}{connector}🎯 {node.name} {tag} - {desc} (入口: {node.entry_path})"
+    return f"{prefix}{connector}🎯 {node.name}{tag_part} - {desc} (入口: {node.entry_path})"
 
 
 def _render_top_nodes(nodes: list[TreeNode], prefix: str) -> list[str]:
@@ -1072,7 +1073,7 @@ class _OverviewTui:
             arrow = ("▾ " if row.expanded else "▸ ") if row.expandable else "• "
             return f"{indent}{arrow}{node.name}/ ({node.skill_count})"
         tag = _skill_origin_tag(node)
-        return f"{indent}  · {node.name} {tag}"
+        return f"{indent}  · {node.name} {tag}" if tag else f"{indent}  · {node.name}"
 
     def _build_detail_lines(self, row: _FlatRow | None, width: int) -> list[tuple[str, bool]]:
         """构建详情面板行列表：每项为 (文本, 是否高亮标题)。"""

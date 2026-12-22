@@ -647,7 +647,7 @@ class OverviewRenderAndMainTests(unittest.TestCase):
             self.assertIn("未激活", lab_out)
             self.assertIn("📂 ai/", lab_out)
             self.assertIn("prompt-lab", lab_out)
-            self.assertIn("[手写]", lab_out)
+            self.assertNotIn("[手写]", lab_out)
             self.assertIn("提示词对比实验", lab_out)
             self.assertIn("eval-bench", lab_out)
             self.assertIn("[同步:research]", lab_out)
@@ -677,7 +677,8 @@ class OverviewRenderAndMainTests(unittest.TestCase):
             self.assertEqual(code, 0, def_prof_err)
             self.assertIn("📂 dev/", def_prof_out)
             self.assertIn("📂 frontend/", def_prof_out)
-            self.assertIn("local-lint [手写]", def_prof_out)
+            self.assertIn("🎯 local-lint - 本地代码规范检查", def_prof_out)
+            self.assertNotIn("[手写]", def_prof_out)
             self.assertIn("vite [同步:antfu]", def_prof_out)
             self.assertIn("SKILL.md", def_prof_out)
 
@@ -693,7 +694,6 @@ class OverviewRenderAndMainTests(unittest.TestCase):
             for expected_fragment in (
                 "local-lint",
                 "本地代码规范检查",
-                "[手写]",
                 "vite",
                 "[同步:antfu]",
                 "deploy",
