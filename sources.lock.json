@@ -7,7 +7,7 @@
       "skill": "design-playful-app-icons"
     },
     "artwork/video-shotcraft": {
-      "digest": "8d697b1598da1c56895340fe3a0e805785813ed44654e6935c640b7cdd579a24",
+      "digest": "95cf562eac68f6bfca9001f268ea401059a66c7f941289b5a92cc6c514c2def5",
       "from": "video-shotcraft",
       "skill": "."
     },
@@ -22,7 +22,7 @@
       "skill": "create-adaptable-composable"
     },
     "dev/frontend/impeccable": {
-      "digest": "71024a46f2d09d67dbb86b65f33c8d9c59f2646a9c4886126507d6ed6519a30c",
+      "digest": "92053538f1d2237d9f609286d8d151573c46c25f320e3b1a63e25232656e1dbe",
       "from": "pbakaus",
       "skill": "impeccable"
     },
@@ -122,7 +122,7 @@
       "skill": "wrangler"
     },
     "fast-ships/void": {
-      "digest": "acc154daf0cb1beffbe2f4d26cf697acc0468093cdfd01ca81e636e4d1b8517e",
+      "digest": "217d8f63f4e47b171f54c5bd5b66212804a6c2fb6b625b38f3ca4abb51a47ddb",
       "from": "voidzero",
       "skill": "void"
     },
@@ -312,13 +312,13 @@
       "resolvedRef": "refs/heads/main"
     },
     "larksuite": {
-      "commit": "7f640c3ba298099fe0234e110da1b8eab00b5d79",
+      "commit": "abc17b7d7b1aa1b49b8b34e0e02271300000a66b",
       "ref": "main",
       "repo": "https://github.com/larksuite/cli",
       "resolvedRef": "refs/heads/main"
     },
     "mattpocock": {
-      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
       "ref": "main",
       "repo": "https://github.com/mattpocock/skills",
       "resolvedRef": "refs/heads/main"
@@ -330,31 +330,31 @@
       "resolvedRef": "refs/heads/main"
     },
     "pbakaus": {
-      "commit": "c65dbb6b6fa75df118629698b53190564d2e7843",
+      "commit": "dfc1d237aa85aace4f0a0b5d3dfd14a41626803a",
       "ref": "main",
       "repo": "https://github.com/pbakaus/impeccable",
       "resolvedRef": "refs/heads/main"
     },
     "sorrycc": {
-      "commit": "46dcafce7ec7a8a0ba3524a4647b370661a09465",
+      "commit": "2f468ca2dab9fc4b19e6d072abcc01fc34f702ba",
       "ref": "master",
       "repo": "https://github.com/sorrycc/skills",
       "resolvedRef": "refs/heads/master"
     },
     "vercel-labs": {
-      "commit": "4afc37cda839e2b6c6811c8967cfea98e8193492",
+      "commit": "335ab46ba904ae5f899f7024edbcd93d2464e705",
       "ref": "main",
       "repo": "https://github.com/vercel-labs/agent-browser",
       "resolvedRef": "refs/heads/main"
     },
     "video-shotcraft": {
-      "commit": "ea1eaab4ede71761e7c12ae0ddfb00d364e845b0",
+      "commit": "ab34074c46f78e9bce3ea8455203d5c684f136eb",
       "ref": "main",
       "repo": "https://github.com/Vincentwei1021/video-shotcraft",
       "resolvedRef": "refs/heads/main"
     },
     "voidzero": {
-      "commit": "5c22df77e7a4965e4e0f8c71d8e43647d78a852c",
+      "commit": "94e1563dac49e79973283cfde6d53a5decd150db",
       "ref": "main",
       "repo": "https://github.com/voidzero-dev/void",
       "resolvedRef": "refs/heads/main"
