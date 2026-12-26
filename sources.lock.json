@@ -122,7 +122,7 @@
       "skill": "wrangler"
     },
     "fast-ships/void": {
-      "digest": "4c0febffa5a74bc780d9faaf8cbec990b4598cacbbcfc90c417f2e4ac28cb77a",
+      "digest": "2b55aaf34558841a95779a063dd30919c82060213242766baeb783ab8bd53e94",
       "from": "voidzero",
       "skill": "void"
     },
@@ -354,7 +354,7 @@
       "resolvedRef": "refs/heads/main"
     },
     "voidzero": {
-      "commit": "ad29c20248032a7037525f063f01a9ea0c42c563",
+      "commit": "f07e1fdadb5bd4c0d56bf07ac3392cdf5c1d3292",
       "ref": "main",
       "repo": "https://github.com/voidzero-dev/void",
       "resolvedRef": "refs/heads/main"
