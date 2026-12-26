@@ -586,6 +586,11 @@ def main() -> int:
     )
     parser.add_argument("--check", action="store_true", help="只检查更新，不写任何文件")
     parser.add_argument(
+        "--only-private",
+        action="store_true",
+        help="只同步 config.json 中启用的私有 Profile，跳过默认 Profile",
+    )
+    parser.add_argument(
         "-j",
         "--jobs",
         type=int,
@@ -596,6 +601,11 @@ def main() -> int:
 
     try:
         profiles = load_profiles(REPO_ROOT)
+        if args.only_private:
+            profiles = [profile for profile in profiles if profile.name != "default"]
+            if not profiles:
+                log("ℹ️  当前未启用任何私有 Profile，无需同步。")
+                return 0
         needs_update = False
         ref_cache: dict[tuple[str, str], tuple[str, str]] = {}
         ref_lock = threading.Lock()

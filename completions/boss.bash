@@ -1,7 +1,7 @@
 # boss CLI 的 Bash 补全：子命令、选项和技能分类目录。
 _boss_completion() {
   local cur prev command line
-  local commands="kanban code list-skills search-skills show-skill overview list-profiles doctor install-hooks link-claude-skills sync-skills build-system-prompt upgrade setup-runtime bun uv python node npm"
+  local commands="kanban code service list-skills search-skills show-skill overview list-profiles doctor install-hooks link-claude-skills sync-skills build-system-prompt upgrade setup-runtime bun uv python node npm"
   COMPREPLY=()
   cur="${COMP_WORDS[COMP_CWORD]}"
   prev="${COMP_WORDS[COMP_CWORD - 1]}"
@@ -29,6 +29,39 @@ _boss_completion() {
           COMPREPLY+=("$line")
         done < <(compgen -d -- "$cur")
       fi
+      ;;
+    service)
+      if (( COMP_CWORD == 2 )); then
+        if [[ "$cur" == -* ]]; then
+          COMPREPLY=( $(compgen -W "-h --help" -- "$cur") )
+        else
+          COMPREPLY=( $(compgen -W "start stop restart status run logs uninstall" -- "$cur") )
+        fi
+        return
+      fi
+      case "${COMP_WORDS[2]}" in
+        start|restart)
+          if [[ "$prev" == "--at" || "$prev" == "--interval" ]]; then
+            return
+          fi
+          COMPREPLY=( $(compgen -W "--at --interval --only-private --all -h --help" -- "$cur") )
+          ;;
+        status)
+          COMPREPLY=( $(compgen -W "--json -h --help" -- "$cur") )
+          ;;
+        run)
+          COMPREPLY=( $(compgen -W "--only-private --all -h --help" -- "$cur") )
+          ;;
+        logs)
+          if [[ "$prev" == "-n" || "$prev" == "--lines" ]]; then
+            return
+          fi
+          COMPREPLY=( $(compgen -W "-n --lines -h --help" -- "$cur") )
+          ;;
+        stop|uninstall)
+          COMPREPLY=( $(compgen -W "-h --help" -- "$cur") )
+          ;;
+      esac
       ;;
     list-skills)
       while IFS= read -r line; do
@@ -66,7 +99,10 @@ _boss_completion() {
     build-system-prompt)
       COMPREPLY=( $(compgen -W "--replace-system-targets --no-link -h --help" -- "$cur") )
       ;;
-    sync-skills|upgrade)
+    sync-skills)
+      COMPREPLY=( $(compgen -W "--check --only-private -j --jobs -h --help" -- "$cur") )
+      ;;
+    upgrade)
       COMPREPLY=( $(compgen -W "--check -h --help" -- "$cur") )
       ;;
     setup-runtime)

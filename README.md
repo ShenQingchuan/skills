@@ -154,7 +154,8 @@ sh install.sh
 | `boss upgrade [--check]` | 升级 boss 框架：拉取本仓库的 Git 更新，并按变更自动重新安装或同步技能；`--check` 只检查不拉取 |
 | `boss link-claude-skills [--replace-claude-skills]` | 把 `~/.claude/skills` 指向本仓库，让 Claude Code 发现 `boss` |
 | `boss build-system-prompt [--replace-system-targets] [--no-link]` | 按 Profile 合成全局系统上下文到 `.local/SYSTEM.md`，并链接到 `config.json` 的 `systemTargets` |
-| `boss sync-skills` | 同步默认 Profile 及 `config.json` 中启用的私有 Profile，对齐指纹锁定（支持 `--check` 纯只读检查） |
+| `boss sync-skills [--check] [--only-private]` | 同步默认 Profile 及 `config.json` 中启用的私有 Profile，对齐指纹锁定（支持 `--check` 纯只读检查、`--only-private` 仅同步私有 Profile） |
+| `boss service <start\|stop\|restart\|status\|run\|logs\|uninstall>` | 管理跨平台系统级用户态后台定时同步服务（macOS `launchd` / Linux `systemd --user` / Windows 任务计划程序，默认每天 `09:00` 自动同步，无需 sudo / 管理员权限） |
 | `boss setup-runtime` | 一键部署/检查独立绿色沙盒引擎 (Node/Bun/uv/Python/rg，支持 `-s` 查看状态) |
 | `boss bun [参数...]` | 使用 boss 内置 Bun 运行时，后续参数原样交给 Bun |
 | `boss uv [参数...]` | 使用 boss 内置 uv 工具，后续参数原样交给 uv |
@@ -162,7 +163,7 @@ sh install.sh
 | `boss node [参数...]` | 使用 boss 内置 Node.js 运行时，后续参数原样交给 Node.js |
 | `boss npm [参数...]` | 使用 boss 内置 npm 工具，后续参数原样交给 npm |
 
-看板和编辑器的本机运行记录保存在 `.local/services.json`，该目录已被 Git 忽略。后台进程不接管终端键盘输入，不会影响当前 Shell。
+看板和编辑器的本机运行记录保存在 `.local/services.json`，后台定时同步服务的配置、状态与日志保存在 `.local/`，该目录已被 Git 忽略。后台进程不接管终端键盘输入，不会影响当前 Shell。
 
 Skill 调用工具时统一使用以上命令，不需要关心 `.runtime` 的跨平台路径。例如：
 
@@ -203,11 +204,12 @@ boss python -m unittest discover -s tests -v
 ├── install.ps1                    ← Windows PowerShell 一键安装脚本
 ├── install.cmd                    ← Windows 双击即装批处理脚本
 ├── .githooks/                     ← git pull 后自动重新安装、同步技能或重新合成系统上下文
-├── .local/                        ← 本机运行记录与合成的 SYSTEM.md（Git 忽略）
+├── .local/                        ← 本机运行记录、定时同步日志与合成的 SYSTEM.md（Git 忽略）
 ├── bin/
 │   ├── boss                       ← 框架统一 CLI 入口
 │   ├── boss_runtime.py            ← 沙盒工具定位、检查与参数透传
 │   ├── boss_services.py           ← 看板与网页编辑器服务
+│   ├── boss_sync_service.py       ← 跨平台用户态后台定时同步服务（launchd / systemd / schtasks）
 │   ├── overview.py                ← Profile 与技能树「纵览」（静态输出与交互式 TUI）
 │   ├── skill_boss_profiles.py     ← Profile 路径与本机配置的统一约定
 │   ├── doctor.py                  ← 综合自检（平铺技能泄露、客户端钩子、技能规范）
@@ -324,6 +326,31 @@ boss sync-skills --check  # 只检查全部已加载 Profile（有更新则退�
 
 同步的可靠性来自三条设计：**幂等**（跑一百遍结果一样）、**可重复**（内容只取决于上游 commit 或技能版本，不取决于时间或机器）、**可无人值守**（CI 里也能跑）。
 
+### 后台定时同步服务（`boss service`）
+
+GitHub Actions 只会同步公开仓库的默认 Profile；如果你在本机启用了私有 Profile（如公司内网或个人私有源），可以直接启用 `boss service`，让操作系统以用户态后台服务每天自动同步，全程无需 `sudo` 或管理员权限：
+
+```bash
+boss service start                  # 默认每天 09:00 自动同步默认 + 已启用的私有 Profile
+boss service start --at 08:30       # 指定每天 08:30 同步
+boss service start --interval 6h    # 按固定间隔同步（支持 Nh / Nm）
+boss service start --only-private   # 仅定时同步本机已启用的私有 Profile
+boss service run                    # 立即前台跑一次，验证同步与日志是否正常
+boss service status                 # 查看后端状态、调度规则与最近一次执行摘要（支持 --json）
+boss service logs -n 50             # 查看最近 50 行同步日志
+boss service restart --at 10:00     # 修改配置并重启服务
+boss service stop                   # 暂停后台定时触发（保留历史日志与状态）
+boss service uninstall              # 彻底移除系统级定时服务与本地调度配置
+```
+
+跨平台后端自动适配：
+
+- **macOS**：`launchd` LaunchAgent（`~/Library/LaunchAgents/com.shenqingchuan.boss.sync.plist`）
+- **Linux**：`systemd --user` Timer + Service（`~/.config/systemd/user/boss-sync.{service,timer}`，开启 `Persistent=true` 休眠/关机后自动补跑）
+- **Windows**：Task Scheduler（任务名 `BossSkillSync`，使用 UTF-16 XML 注册，开启休眠补跑与电池模式运行，并优先使用 `pythonw.exe` 避免弹出黑窗）
+
+服务的调度配置、并发锁、最近执行状态与日志（超过 2MB 自动轮转）统一存放在 `.local/` 下，不进入 Git。
+
 ### 新增一个技能或技能套件
 
 Git 来源支持「单品挑选」与「整套镜像」两种引入方式：
@@ -393,6 +420,7 @@ Git 来源支持「单品挑选」与「整套镜像」两种引入方式：
 | 为客户端注入 SessionStart 钩子 | 跑 `boss install-hooks` |
 | 新增或修改原创技能后自查 | 跑 `boss doctor -s`（或 `boss doctor --skill`） |
 | 调整同步分派或 Git 下载 | `bin/sync_skills.py` |
+| 开启或管理本机每日定时同步（含私有 Profile） | 跑 `boss service start`（实现见 `bin/boss_sync_service.py`） |
 | 部署绿色运行时沙盒 | 跑 `boss setup-runtime` |
 | 启动项目任务看板 | 跑 `boss kanban [项目路径]` |
 | 调整自动同步节奏 | `.github/workflows/sync-skills.yml` |

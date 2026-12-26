@@ -12,6 +12,7 @@ from pathlib import Path
 
 from boss_runtime import RUNTIME_COMMANDS, cmd_runtime
 from boss_services import cmd_code, cmd_kanban
+from boss_sync_service import cmd_service
 from skill_boss_profiles import (
     discover_profile_names,
     load_active_profile_names,
@@ -188,7 +189,10 @@ boss - 个人 Agent 技能治理框架 CLI
   install-hooks              为本机已安装的 Claude Code / Antigravity 注入 SessionStart 钩子
                              支持传参: --client <all|claude|antigravity>、--check（只检查不写入）
   sync-skills                同步默认 Profile 及 config.json 中启用的私有 Profile
-                             支持传参: --check（仅检查是否有更新）
+                             支持传参: --check（仅检查是否有更新）、--only-private（仅同步私有 Profile）
+  service <子命令> [选项]    管理跨平台用户态后台定时同步服务（默认每天 09:00 自动同步）
+                             子命令: start | stop | restart | status | run | logs | uninstall
+                             例如: boss service start --at 09:00 / boss service start --interval 6h
   upgrade                    拉取本仓库 Git 更新，并按变更自动重新安装或同步技能
                              支持传参: --check（仅检查是否有更新，不拉取）
   link-claude-skills         把 ~/.claude/skills 指向本仓库，让 Claude Code 发现 boss
@@ -223,6 +227,7 @@ def main() -> int:
     dispatch_map = {
         "kanban": cmd_kanban,
         "code": cmd_code,
+        "service": cmd_service,
         "list-skills": cmd_list,
         "search-skills": cmd_search,
         "show-skill": cmd_show,

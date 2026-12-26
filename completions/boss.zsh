@@ -16,6 +16,7 @@ _boss_completion() {
       commands=(
         'kanban:启动或停止项目任务看板'
         'code:启动或停止网页代码编辑器'
+        'service:管理后台定时自动同步服务'
         'list-skills:查看技能概览或完整子树'
         'search-skills:按多个关键词搜索技能'
         'show-skill:按技能名定位入口'
@@ -52,6 +53,66 @@ _boss_completion() {
         _describe 'action' actions
         _files -/
       fi
+      ;;
+    service)
+      if (( CURRENT == 3 )); then
+        if [[ "$cur" == -* ]]; then
+          options=('-h:查看帮助' '--help:查看帮助')
+          _describe 'command option' options
+        else
+          actions=(
+            'start:安装并启用后台定时同步服务'
+            'stop:停止并停用后台定时同步服务'
+            'restart:按已保存或新参数重启同步服务'
+            'status:查看定时同步服务状态与最近执行记录'
+            'run:立即在前台执行一次同步'
+            'logs:查看后台同步日志'
+            'uninstall:停止并删除系统级服务配置'
+          )
+          _describe 'service subcommand' actions
+        fi
+        return
+      fi
+      case "${words[3]}" in
+        start|restart)
+          if [[ "$prev" == "--at" || "$prev" == "--interval" ]]; then
+            return
+          fi
+          options=(
+            '--at:每天固定时间点同步（格式 HH:MM）'
+            '--interval:按固定间隔同步（如 6h、30m）'
+            '--only-private:仅同步已启用的私有 Profile'
+            '--all:同步默认与全部已启用私有 Profile'
+            '-h:查看帮助'
+            '--help:查看帮助'
+          )
+          _describe 'service option' options
+          ;;
+        status)
+          options=('--json:以 JSON 格式输出状态' '-h:查看帮助' '--help:查看帮助')
+          _describe 'service option' options
+          ;;
+        run)
+          options=(
+            '--only-private:仅同步已启用的私有 Profile'
+            '--all:同步默认与全部已启用私有 Profile'
+            '-h:查看帮助'
+            '--help:查看帮助'
+          )
+          _describe 'service option' options
+          ;;
+        logs)
+          if [[ "$prev" == "-n" || "$prev" == "--lines" ]]; then
+            return
+          fi
+          options=('-n:显示最近 N 行日志' '--lines:显示最近 N 行日志' '-h:查看帮助' '--help:查看帮助')
+          _describe 'service option' options
+          ;;
+        stop|uninstall)
+          options=('-h:查看帮助' '--help:查看帮助')
+          _describe 'service option' options
+          ;;
+      esac
       ;;
     list-skills)
       skill_dirs=("${(@f)$(command boss _complete skill-dirs "$cur" 2>/dev/null)}")
@@ -110,7 +171,14 @@ _boss_completion() {
       _describe 'command option' options
       ;;
     sync-skills)
-      options=('--check:仅检查更新，不写入文件' '-h:查看帮助' '--help:查看帮助')
+      options=(
+        '--check:仅检查更新，不写入文件'
+        '--only-private:仅同步已启用的私有 Profile'
+        '-j:Git 上游源最大并发数'
+        '--jobs:Git 上游源最大并发数'
+        '-h:查看帮助'
+        '--help:查看帮助'
+      )
       _describe 'command option' options
       ;;
     upgrade)
