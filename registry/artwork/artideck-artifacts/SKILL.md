@@ -1,5 +1,5 @@
 ---
-name: artifacts
+name: artideck-artifacts
 description: Use for any visual or shareable deliverable — design docs, research or investigation write-ups, technical plans and rewrite proposals, reviews, slides, whiteboards, UI artboards/mockups, interactive HTML pages, data reports/dashboards, verification reports, or video storyboards — including when the user asks to write findings or a plan up as a document without naming a file path, even if the project keeps markdown docs in a docs/ folder; or when the user asks for an artifact/Artideck page, shares or pastes an Artideck Cloud link (.../a/...), or references artifact comments, even during brainstorming or when the harness has its own artifact tool.
 ---
 

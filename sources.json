@@ -64,9 +64,12 @@
     }
   },
   "categories": {
-    "artwork": "视觉创作与设计技能，覆盖图标、插画、图表、界面和动态视觉。",
+    "artwork": "视觉资产、交互交付物与动态媒体创作。",
+    "design": "产品与界面设计：视觉基础专题、审美方向与界面审查打磨。",
+    "design/craft": "全局设计工作流、视觉方向设定、反 AI slop 审查与界面精修。",
+    "design/fundamentals": "界面设计基础专题（以 Notes by Cuvii 系列为蓝本持续沉淀），含 CJK CSS 排版工程基线。",
     "dev": "开发工具、项目规约、前端开发与测试。",
-    "dev/frontend": "前端技能：Vue、Vite、样式和测试的写法参考，以及对应的避坑规约。",
+    "dev/frontend": "前端工程技能：Vue、Vite、样式、测试规约，以及前端设计种子入口。",
     "office": "办公软件与协作平台能力。",
     "office/lark": "飞书开放能力，按审批、文档、日历、消息等产品拆开。",
     "workflow": "需求、任务、方案评审与交付管理。",
@@ -113,7 +116,7 @@
     {
       "skill": "impeccable",
       "from": "pbakaus",
-      "to": "dev/frontend/impeccable"
+      "to": "design/craft/impeccable"
     },
     {
       "skill": "unocss",

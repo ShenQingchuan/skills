@@ -9,7 +9,8 @@ Web 浏览器的默认排版引擎以西文（Latin）为基准。直接沿用�
 
 本技能将现代 CSS 文字组版特性提炼为可直接执行的工程准则与生产级样式基线（部分跨浏览器实测结论源自 [日本語の文字組みをCSSで改善しよう](https://unvalley.me/ja/blog/1797519428)）。
 
-> **适用范围区分**：
+> **适用范围与分工边界**：
+> - **与 `/design-typography` 互补**：视觉层级、亲密性、行宽行高、版面灰度、选字与 x-height 协调等设计原则见 `/design-typography`；本技能专注 **CJK 现代 CSS 工程基线与跨浏览器避坑**（禁则、BudouX、Safari 兼容坑、代码块重置、`@font-face` 字重区间映射等）。
 > - **CJK 通用规则（中文 / 日文 / 多语言混排）**：语义化 `lang` 标记、`overflow-wrap: anywhere` 防撑破、`text-autospace` 与 `text-spacing-trim`（含 `pre, code` 强制重置）、假斜体禁用、`text-underline-offset` 下划线避让、`hanging-punctuation: allow-end`、Web Font 度量对齐与 `※` 注释悬挂缩进。
 > - **日文专项细节**：`:lang(ja)` 促音/拗音严格禁则、`word-break: auto-phrase` 文节断行、Safari 日文 `text-wrap: pretty` 缺陷规避、标题 `palt` 比例字宽、ヒラギノ（Hiragino）离散字重区间映射。
 

@@ -1,7 +1,8 @@
 # dev/frontend
 
-本目录下的技能全部由 `boss sync` 从上游仓库同步而来。
-**不要手改这里的文件**——下次同步会原样覆盖。要改就改上游，或把 `sources.json` 里的 `repo` 换成你自己的 fork。
+本分类下的前端工程技能（Vue、Vite、样式、测试等）主要由 `boss sync-skills` 从上游仓库同步到 `registry/.synced/dev/frontend/`，**不要手改 `.synced/` 里的文件**——下次同步会原样覆盖；要改就改上游，或把 `sources.json` 里的 `repo` 换成你自己的 fork。
+
+此外，本目录还保留了手写的前端设计种子入口技能 `web-design-guide`，负责动手前的业务锚定、Design Plan 与反 AI 模板风底线，并按需路由至 `design/` 大类下的视觉基础与界面精修专项技能（参见 [`registry/design/README.md`](../../design/README.md)）。
 
 ## 两个上游，两种定位
 

@@ -11,6 +11,11 @@
       "from": "video-shotcraft",
       "skill": "."
     },
+    "design/craft/impeccable": {
+      "digest": "7307c9e693f626b493dc29877dc9c71b49fd77ee6485ee1d46f1c0630c65ebcb",
+      "from": "pbakaus",
+      "skill": "impeccable"
+    },
     "dev/agent-browser": {
       "digest": "8363946113c87ccae8571d1fd05c82fd9919ee608791a6aa119fc3fa1bb4b62a",
       "from": "vercel-labs",
@@ -20,11 +25,6 @@
       "digest": "3e74d6eb692393dcfcaa678dfe536341005766548baa152fee1009b560e3db9a",
       "from": "vuejs-ai",
       "skill": "create-adaptable-composable"
-    },
-    "dev/frontend/impeccable": {
-      "digest": "92053538f1d2237d9f609286d8d151573c46c25f320e3b1a63e25232656e1dbe",
-      "from": "pbakaus",
-      "skill": "impeccable"
     },
     "dev/frontend/pinia": {
       "digest": "adf8ba25c083c782bf5f05808406cc336a175ab8dd5ddeeb121a6cedf1f87960",
@@ -122,7 +122,7 @@
       "skill": "wrangler"
     },
     "fast-ships/void": {
-      "digest": "217d8f63f4e47b171f54c5bd5b66212804a6c2fb6b625b38f3ca4abb51a47ddb",
+      "digest": "4c0febffa5a74bc780d9faaf8cbec990b4598cacbbcfc90c417f2e4ac28cb77a",
       "from": "voidzero",
       "skill": "void"
     },
@@ -312,7 +312,7 @@
       "resolvedRef": "refs/heads/main"
     },
     "larksuite": {
-      "commit": "abc17b7d7b1aa1b49b8b34e0e02271300000a66b",
+      "commit": "c1a2a8afdbabd612be2294feb862a0f8277203f4",
       "ref": "main",
       "repo": "https://github.com/larksuite/cli",
       "resolvedRef": "refs/heads/main"
@@ -330,7 +330,7 @@
       "resolvedRef": "refs/heads/main"
     },
     "pbakaus": {
-      "commit": "dfc1d237aa85aace4f0a0b5d3dfd14a41626803a",
+      "commit": "db524262c0fb5816e768eb54929d5ff7bcd0b143",
       "ref": "main",
       "repo": "https://github.com/pbakaus/impeccable",
       "resolvedRef": "refs/heads/main"
@@ -342,7 +342,7 @@
       "resolvedRef": "refs/heads/master"
     },
     "vercel-labs": {
-      "commit": "335ab46ba904ae5f899f7024edbcd93d2464e705",
+      "commit": "e461e8e92fc8b90d1952259f52b0351045ee6594",
       "ref": "main",
       "repo": "https://github.com/vercel-labs/agent-browser",
       "resolvedRef": "refs/heads/main"
@@ -354,7 +354,7 @@
       "resolvedRef": "refs/heads/main"
     },
     "voidzero": {
-      "commit": "94e1563dac49e79973283cfde6d53a5decd150db",
+      "commit": "ad29c20248032a7037525f063f01a9ea0c42c563",
       "ref": "main",
       "repo": "https://github.com/voidzero-dev/void",
       "resolvedRef": "refs/heads/main"
